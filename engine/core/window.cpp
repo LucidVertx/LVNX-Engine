@@ -9,13 +9,13 @@
 
 struct Window window;
 
-static void _sizeCallback(GLFWwindow* win, int width, int height) {
+static void _sizeCallback(GLFWwindow* /* win */, int width, int height) {
     window.width = width;
     window.height = height;
     glViewport(0, 0, width, height);
 }
 
-static void _keyboardCallback(GLFWwindow* win, int key, int scancode, int action, int mods) {
+static void _keyboardCallback(GLFWwindow* win, int key, int /* scancode */, int action, int /* mods */) {
     if (key == GLFW_KEY_ESCAPE && action == GLFW_PRESS)
         glfwSetWindowShouldClose(win, true);
 }

@@ -10,7 +10,7 @@
 
 #include "shaprogram.h"
 
-static void _checkCompileErrors(unsigned int shader, char* type) {
+static void _checkCompileErrors(unsigned int shader, const char* type) {
   int success;
   char infoLog[1024];
 
@@ -43,7 +43,12 @@ static char* _getFileContent(const char* filename) {
     buffer = static_cast<char*>(malloc(length+1));
 
     if (buffer) {
-      fread(buffer, 1, length, file);
+      if (!fread(buffer, 1, length, file)) {
+        printf("Error reading file: %s\n", filename);
+        free(buffer);
+        fclose(file);
+        exit(1);
+      }
       buffer[length] = '\0'; //Null terminate string
     }
 
@@ -94,26 +99,26 @@ void useShader(struct Shader self) {
   glUseProgram(self.ID);
 }
 
-void setShaderBool(struct Shader self, char* name, int value) {
+void setShaderBool(struct Shader self, const char* name, int value) {
   glUniform1i(glGetUniformLocation(self.ID, name), (int) value);
 }
 
-void setShaderInt(struct Shader self, char* name, int value) {
+void setShaderInt(struct Shader self, const char* name, int value) {
   glUniform1i(glGetUniformLocation(self.ID, name), value);
 }
 
-void setShaderFloat(struct Shader self, char* name, float value) {
+void setShaderFloat(struct Shader self, const char* name, float value) {
   glUniform1f(glGetUniformLocation(self.ID, name), value);
 }
 
-void setShaderMat4(struct Shader self, char* name, const mat4 mat) {
+void setShaderMat4(struct Shader self, const char* name, const mat4 mat) {
   glUniformMatrix4fv(glGetUniformLocation(self.ID, name), 1, GL_FALSE, &mat[0][0]);
 }
 
-void setShaderVec4(struct Shader self, char* name, float r, float g, float b) {
+void setShaderVec4(struct Shader self, const char* name, float r, float g, float b) {
   glUniform4f(glGetUniformLocation(self.ID, name), r, g, b, 1.0f);
 }
 
-void setShaderVec3(struct Shader self, char* name, float r, float g, float b) { 
+void setShaderVec3(struct Shader self, const char* name, float r, float g, float b) { 
   glUniform3f(glGetUniformLocation(self.ID, name), r, g, b); 
 }

@@ -8,3 +8,26 @@ pattern = "**/*.{c,h}"
 
 [agent]
 expertMode = true
+
+[workflows]
+runButton = "Project"
+
+[[workflows.workflow]]
+name = "Project"
+mode = "parallel"
+author = "agent"
+
+[[workflows.workflow.tasks]]
+task = "workflow.run"
+args = "OpenGL App"
+
+[[workflows.workflow]]
+name = "OpenGL App"
+author = "agent"
+
+[[workflows.workflow.tasks]]
+task = "shell.exec"
+args = "make run"
+
+[workflows.workflow.metadata]
+outputType = "vnc"
