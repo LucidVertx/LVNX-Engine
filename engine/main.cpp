@@ -1,8 +1,10 @@
 #include "glad/glad.h"
 #include <GLFW/glfw3.h>
 
-#include "world/window.h"
-#include "world/shader.h"
+#include "core/window.h"
+#include "core/shaprogram.h"
+
+#include <cstdio>
 
 int main() {
 

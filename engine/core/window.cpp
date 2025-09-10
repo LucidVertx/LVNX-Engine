@@ -3,19 +3,21 @@
 #include "glad/glad.h"
 #include <GLFW/glfw3.h>
 
-#include <stdio.h>
-#include <stdlib.h>
+#include <cstdio>
+#include <cstdlib>
 
 
 struct Window window;
 
-static void _sizeCallback() {
-    glViewport(0, 0, window.width, window.height);
+static void _sizeCallback(GLFWwindow* win, int width, int height) {
+    window.width = width;
+    window.height = height;
+    glViewport(0, 0, width, height);
 }
 
-static void _keyboardCallback() {
-    if (glfwGetKey(window.self, GLFW_KEY_ESCAPE) == GLFW_PRESS)
-        glfwSetWindowShouldClose(window.self, 1);
+static void _keyboardCallback(GLFWwindow* win, int key, int scancode, int action, int mods) {
+    if (key == GLFW_KEY_ESCAPE && action == GLFW_PRESS)
+        glfwSetWindowShouldClose(win, true);
 }
 
 void createWindow() {
@@ -32,9 +34,10 @@ void createWindow() {
     }
     
     // Set error callback to get more detailed error information
-    glfwSetErrorCallback([](int error, const char* description) {
+    auto errorCallback = [](int error, const char* description) {
         printf("GLFW Error %d: %s\n", error, description);
-    });
+    };
+    glfwSetErrorCallback(errorCallback);
     
     // VNC compatibility hints - use software rendering if needed
     glfwWindowHint(GLFW_CONTEXT_VERSION_MAJOR, 3);

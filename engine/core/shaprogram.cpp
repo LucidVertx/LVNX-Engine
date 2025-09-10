@@ -4,9 +4,9 @@
 #include "cglm/cglm.h"
 #include "cglm/call.h"
 
-#include <stdio.h>
-#include <stdlib.h>
-#include <string.h>
+#include <cstdio>
+#include <cstdlib>
+#include <cstring>
 
 #include "shaprogram.h"
 
@@ -32,7 +32,7 @@ static void _checkCompileErrors(unsigned int shader, char* type) {
 }
 
 static char* _getFileContent(const char* filename) {
-  char* buffer = 0;
+  char* buffer = nullptr;
   long length;
   FILE* file = fopen (filename, "rb");
 
@@ -40,7 +40,7 @@ static char* _getFileContent(const char* filename) {
     fseek(file, 0, SEEK_END);
     length = ftell(file);
     fseek(file, 0, SEEK_SET);
-    buffer = malloc(length+1);
+    buffer = static_cast<char*>(malloc(length+1));
 
     if (buffer) {
       fread(buffer, 1, length, file);
