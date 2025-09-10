@@ -1,5 +1,6 @@
-#ifndef WINDOW_H
-#define WINDOW_H
+// engine/GE.h
+#ifndef GE_H
+#define GE_H
 
 #include "glad/glad.h"
 #include <GLFW/glfw3.h>
@@ -11,17 +12,17 @@ extern "C" {
 struct Window {
     GLFWwindow* self;
     const char* title;
-    int width;
-    int height;
 
-    float dt; // Delta Time
-    float lastFrame; 
 };
 
 extern struct Window window;
 
-void createWindow();
+// Inicialización y loop
+void init();
+void loop();
 void terminateWindow();
+
+// Llamadas utilitarias
 void updateWindow();
 
 #ifdef __cplusplus
