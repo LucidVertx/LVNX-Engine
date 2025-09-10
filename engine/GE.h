@@ -12,7 +12,6 @@ extern "C" {
 struct Window {
     GLFWwindow* self;
     const char* title;
-
 };
 
 extern struct Window window;
@@ -21,9 +20,6 @@ extern struct Window window;
 void init();
 void loop();
 void terminateWindow();
-
-// Llamadas utilitarias
-void updateWindow();
 
 #ifdef __cplusplus
 }

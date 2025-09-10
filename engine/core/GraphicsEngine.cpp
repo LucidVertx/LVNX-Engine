@@ -12,12 +12,25 @@ static GLuint VBO = 0;
 
 struct Window window;
 
-static void _keyboardCallback(GLFWwindow* win, int key, int scancode, int action, int mods) {
-    // scancode y mods pueden quedar sin usar
-    (void)scancode;
-    (void)mods;
+static void _keyboardCallback(GLFWwindow* win, int key, int , int action, int ) {
     if (key == GLFW_KEY_ESCAPE && action == GLFW_PRESS)
         glfwSetWindowShouldClose(win, true);
+
+    if (key == GLFW_KEY_R && action == GLFW_PRESS){
+        glClearColor(1.0f, 0.0f, 0.0f, 0.0f);
+    }
+
+    if (key == GLFW_KEY_G && action == GLFW_PRESS){
+        glClearColor(0.0f, 1.0f, 0.0f, 0.0f);
+    }
+
+    if (key == GLFW_KEY_B && action == GLFW_PRESS){
+        glClearColor(0.0f, 0.0f, 1.0f, 0.0f);
+    }
+
+    if (key == GLFW_KEY_SPACE && action == GLFW_PRESS){
+        glClearColor(0.0f, 0.0f, 0.0f, 0.0f);
+    }
 }
 
 void init() {
@@ -39,7 +52,7 @@ void init() {
     glfwWindowHint(GLFW_DOUBLEBUFFER, GLFW_TRUE);
     glfwWindowHint(GLFW_OPENGL_PROFILE, GLFW_OPENGL_CORE_PROFILE);
     
-    window.self = glfwCreateWindow(1280, 720, "OpenGL Window", NULL, NULL);
+    window.self = glfwCreateWindow(1280, 720, "LVNX Engine", NULL, NULL);
     if (window.self == NULL) {
         printf("[GE] Failed to create GLFW window even with OpenGL 2.1 (fallback)\n");
         glfwTerminate();
@@ -70,18 +83,13 @@ void terminateWindow() {
     glfwTerminate();
 }
 
-void updateWindow() {
-    glClearColor(0.0f, 0.0f, 0.0f, 1.0f);
-}
-
 void loop() {
+    glClearColor(0.0f, 0.0f, 0.0f, 0.0f);
+    
     while (!glfwWindowShouldClose(window.self)) {
 
         // Render prep
         glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
-
-        // Lógica/frame
-        updateWindow();
 
         glfwSwapBuffers(window.self);
         glfwPollEvents();

@@ -9,9 +9,9 @@
 #include "glad/glad.h"
 #include <GLFW/glfw3.h>
 
-void PrintSystemInfoAfterGL() {
-    printf("\n\nDebugging SYS:\n");
-    printf("Game                : OpenGL Window\n");
+void PrintSystemInfo() {
+    printf("\n\n\nDebugging SYS:\n\n");
+    printf("Game                : LVNX Engine\n");
 
     // OpenGL Version (only valid AFTER context + glad)
     const GLubyte* ver = glGetString(GL_VERSION);
@@ -20,7 +20,7 @@ void PrintSystemInfoAfterGL() {
     else
         printf("OpenGL Version      : (unknown - no context?)\n");
 
-    printf("Game Version        : 0.1.0 internDEV\n");
+    printf("Game Version        : 0.1.9 internDEV\n");
     printf("----------------------------------\n");
     printf("GE Initialized...\n");
 }
@@ -28,14 +28,9 @@ void PrintSystemInfoAfterGL() {
 int main() {
     // Initialize the window + GL context
     init();
-
     // Now GL funcs are loaded (gladLoadGLLoader happens in init), so print info
-    PrintSystemInfoAfterGL();
-
+    PrintSystemInfo();
     printf("[GE] Window created.\n");
-
     // Enter main loop
     loop();
-
-    return 0;
 }
