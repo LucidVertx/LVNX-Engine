@@ -1,5 +1,13 @@
 { pkgs }: {
     deps = [
+      pkgs.xorg.libXinerama
+      pkgs.xorg.libXcursor
+      pkgs.xorg.libXi
+      pkgs.xorg.libXrandr
+      pkgs.xorg.libX11
+      pkgs.libglvnd
+      pkgs.libGL
+      pkgs.mesa
       pkgs.gcc_debug
       pkgs.glfw
     ];

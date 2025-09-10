@@ -31,3 +31,6 @@ args = "make run"
 
 [workflows.workflow.metadata]
 outputType = "vnc"
+
+[nix]
+channel = "stable-25_05"
