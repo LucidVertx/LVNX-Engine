@@ -4,6 +4,10 @@
 #include "glad/glad.h"
 #include <GLFW/glfw3.h>
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 struct Window {
     GLFWwindow* self;
     const char* title;
@@ -19,5 +23,9 @@ extern struct Window window;
 void createWindow();
 void terminateWindow();
 void updateWindow();
+
+#ifdef __cplusplus
+}
+#endif
 
 #endif

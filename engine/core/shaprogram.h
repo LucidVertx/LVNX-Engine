@@ -4,6 +4,10 @@
 #include "cglm/cglm.h"
 #include "cglm/call.h"
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 struct Shader {
   unsigned int ID;
 };
@@ -17,5 +21,9 @@ void setShaderFloat(struct Shader self, char* name, float value);
 void setShaderMat4(struct Shader self, char* name, const mat4 mat);
 void setShaderVec4(struct Shader self, char* name, float r, float g, float b);
 void setShaderVec3(struct Shader self, char* name, float r, float g, float b);
+
+#ifdef __cplusplus
+}
+#endif
 
 #endif
