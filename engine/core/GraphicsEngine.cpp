@@ -10,6 +10,8 @@
 static GLuint VAO = 0;
 static GLuint VBO = 0;
 
+struct Window window;
+
 static void _keyboardCallback(GLFWwindow* win, int key, int scancode, int action, int mods) {
     // scancode y mods pueden quedar sin usar
     (void)scancode;
