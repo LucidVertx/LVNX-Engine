@@ -71,7 +71,6 @@ void createWindow() {
         
         if (window.self == NULL) {
             printf("Failed to create GLFW window even with OpenGL 2.1 fallback\n");
-            printf("This might be due to missing graphics drivers or VNC display issues\n");
             glfwTerminate();
             exit(1);
         } else {
