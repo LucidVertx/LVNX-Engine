@@ -20,7 +20,7 @@ void PrintSystemInfo() {
     else
         printf("OpenGL Version      : (unknown - no context?)\n");
 
-    printf("Game Version        : 0.1.9 internDEV\n");
+    printf("Game Version        : 0.1.10 internDEV\n");
     printf("----------------------------------\n");
     printf("GE Initialized...\n");
 }
