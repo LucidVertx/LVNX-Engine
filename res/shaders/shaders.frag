@@ -18,7 +18,7 @@ uniform vec3 orb1Pos = vec3(0.5, 1.0, 0.0);
 uniform vec3 orb1Color = vec3(1.0, 0.9, 0.65);   // Amarillo cálido
 uniform float orb1Radius = 90.0;
 
-// Halo del jugador
+// Halo del jugador (rojo y débil)
 uniform vec3 playerPos;
 uniform float playerGlowRadius;
 
@@ -50,8 +50,7 @@ vec3 calcPlayerHalo(vec3 fragPos) {
     float d = length(fragPos - playerPos);
     float factor = clamp(1.0 - (d / playerGlowRadius), 0.0, 1.0);
     float falloff = factor * factor;
-    // Amarillo cálido fuerte
-    return vec3(1.0, 0.85, 0.55) * falloff * 0.8;
+    return vec3(1.0, 0.1, 0.1) * falloff * 0.35;
 }
 
 vec3 retroTone(vec3 color) {
