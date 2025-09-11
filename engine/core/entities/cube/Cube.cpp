@@ -36,7 +36,7 @@ static unsigned int indices[] = {
 Cube::Cube() : VAO(0), VBO(0), EBO(0) {
     // Inicializar posición del jugador
     position[0] = 0.0f;  // X
-    position[1] = 0.0f;  // Y
+    position[1] = 2.0f;  // Y - sobre el piso
     position[2] = 0.0f;  // Z
     // Do NOT make OpenGL calls in constructor - called during static initialization
     // OpenGL calls moved to initGL() method
@@ -83,7 +83,7 @@ void Cube::update(float deltaTime) {
     const float RUN_SPEED = 12.0f;  // Velocidad para correr con SHIFT
     const float JUMP_FORCE = 12.0f;
     const float GRAVITY = 25.0f;
-    const float GROUND_LEVEL = 0.0f;
+    const float GROUND_LEVEL = 2.0f;
     const float AIR_CONTROL = 0.3f;  // Control en el aire reducido
     
     // Variables estáticas para física
@@ -155,7 +155,7 @@ void Cube::update(float deltaTime) {
     if (shouldRespawn()) {
         printf("[Cube] Respawn activado - reseteando posición del jugador\n");
         position[0] = 0.0f;  // X
-        position[1] = 0.0f;  // Y
+        position[1] = 2.0f;  // Y - sobre el piso
         position[2] = 0.0f;  // Z
         verticalVelocity = 0.0f;
         isGrounded = true;

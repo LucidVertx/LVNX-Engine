@@ -84,6 +84,7 @@ Preferred communication style: Simple, everyday language.
 - ✅ **NUEVO**: Sistemas dinámicos: partículas, power-ups, audio 3D, UI, día/noche
 - ✅ **NUEVO**: Efectos visuales avanzados: screen shake, CRT retro, atmósfera neblinosa
 - ✅ **NUEVO**: Modo wireframe activable con F4 para debug y visualización 3D
+- ✅ **ARREGLADO**: Colisiones de piso perfectas - jugador ya no se hunde en el suelo
 
 ### Architecture Decisions
 - **Header Order**: GLAD → GLFW → CGLM para evitar conflictos OpenGL

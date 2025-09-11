@@ -113,9 +113,9 @@ void Cube::update(float deltaTime) {
     }
     
     // Control de movimiento horizontal
-    float speedMultiplier = isGrounded ? 1.0f : AIR_CONTROL;
-    position[0] += moveVec[0] * currentSpeed * speedMultiplier * deltaTime; // X
-    position[2] += moveVec[1] * currentSpeed * speedMultiplier * deltaTime; // Z
+    float airControlMultiplier = isGrounded ? 1.0f : AIR_CONTROL;
+    position[0] += moveVec[0] * currentSpeed * airControlMultiplier * deltaTime; // X
+    position[2] += moveVec[1] * currentSpeed * airControlMultiplier * deltaTime; // Z
     
     // Sistema de salto mejorado con buffer
     bool jumpPressed = shouldJump();

@@ -29,6 +29,7 @@ struct InputState {
     bool respawn;       // R key for respawn
     bool topDownMode;   // M key for top-down camera mode
     bool toggleDayNight; // F11 key for day/night toggle
+    bool wireframeMode;  // F4 key for wireframe mode toggle
 };
 
 // Estado global
@@ -45,6 +46,7 @@ bool shouldSprint();
 bool shouldRespawn();
 bool shouldToggleTopDown();
 bool shouldToggleDayNight(); // F11 para alternar día/noche
+bool shouldToggleWireframe(); // F4 para alternar modo wireframe
 void cleanupInputManager();
 
 #ifdef __cplusplus
