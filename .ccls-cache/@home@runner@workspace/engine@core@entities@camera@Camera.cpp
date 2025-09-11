@@ -38,7 +38,6 @@ void updateCamera(struct Camera* camera, float* playerPos, float deltaTime) {
     bool topDownPressed = shouldToggleTopDown();
     if (topDownPressed && !wasTopDownPressed) {
         camera->isTopDown = !camera->isTopDown;
-        printf("[Camera] Modo %s activado\n", camera->isTopDown ? "top-down" : "isométrico");
     }
     wasTopDownPressed = topDownPressed;
     
