@@ -43,7 +43,7 @@ vec3 calcAmbient(vec3 texColor) {
 vec3 calcOrbLight(vec3 fragPos) {
     float d1 = length(fragPos - orb1Pos);
     float f1 = clamp(0.7 - (d1 / orb1Radius), 0.0, 0.7);
-    return orb1Color * f1 * 1.1;
+    return orb1Color * f1 * 0.6; // SUAVIZADA - era 1.1, ahora 0.6
 }
 
 vec3 calcPlayerHalo(vec3 fragPos) {

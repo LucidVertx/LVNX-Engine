@@ -11,17 +11,17 @@
 extern struct ScreenShake screenShake;
 extern struct ParticleSystem particleSystem;
 
-// vértices de un cubo (posiciones + coords UV)
+// ARREGLADO: Cubo más pequeño para evitar estiramiento (era -2.0 a 2.0, ahora -0.8 a 0.8)
 static float vertices[] = {
-    -0.5f, -2.0f, -0.5f, 0.0f, 0.0f,
-     0.5f, -2.0f, -0.5f, 1.0f, 0.0f,
-     0.5f,  2.0f, -0.5f, 1.0f, 1.0f,
-    -0.5f,  2.0f, -0.5f, 0.0f, 1.0f,
+    -0.5f, -0.8f, -0.5f, 0.0f, 0.0f,
+     0.5f, -0.8f, -0.5f, 1.0f, 0.0f,
+     0.5f,  0.8f, -0.5f, 1.0f, 1.0f,
+    -0.5f,  0.8f, -0.5f, 0.0f, 1.0f,
 
-    -0.5f, -2.0f,  0.5f, 0.0f, 0.0f,
-     0.5f, -2.0f,  0.5f, 1.0f, 0.0f,
-     0.5f,  2.0f,  0.5f, 1.0f, 1.0f,
-    -0.5f,  2.0f,  0.5f, 0.0f, 1.0f,
+    -0.5f, -0.8f,  0.5f, 0.0f, 0.0f,
+     0.5f, -0.8f,  0.5f, 1.0f, 0.0f,
+     0.5f,  0.8f,  0.5f, 1.0f, 1.0f,
+    -0.5f,  0.8f,  0.5f, 0.0f, 1.0f,
 };
 
 static unsigned int indices[] = {

@@ -1,6 +1,9 @@
 #include "Camera.h"
+#include <cglm/cglm.h>
 #include <cmath>
 #include <cstdio>
+#include "../../../input/InputManager.h"
+#include "../../systems/ScreenShake.h"
 
 void initCamera(struct Camera* camera, float angleDeg) {
     // Initialize like Java constructor: new Cam(45f)
@@ -18,23 +21,54 @@ void initCamera(struct Camera* camera, float angleDeg) {
     camera->nearPlane = 0.01f;
     camera->farPlane = 100.0f;
     
+    // Initialize smooth following variables
+    camera->targetY = 2.0f;
+    camera->smoothSpeed = 8.0f;
+    
+    // Initialize top-down mode variables
+    camera->isTopDown = false;
+    camera->normalHeight = 10.0f;
+    camera->topDownHeight = 25.0f;  // Much higher for top-down view
+    camera->currentHeight = camera->normalHeight;
+    
 }
 
-void updateCamera(struct Camera* camera, float* playerPos) {
-    // Update camera in isometric mode (exactly like Java update method)
+void updateCamera(struct Camera* camera, float* playerPos, float deltaTime, struct ScreenShake* screenShake) {
+    // Check for top-down mode toggle
+    static bool wasTopDownPressed = false;
+    bool topDownPressed = shouldToggleTopDown();
+    if (topDownPressed && !wasTopDownPressed) {
+        camera->isTopDown = !camera->isTopDown;
+        printf("[Camera] Modo %s activado\n", camera->isTopDown ? "top-down" : "isométrico");
+    }
+    wasTopDownPressed = topDownPressed;
+    
+    // Smooth transition between camera heights
+    float targetHeight = camera->isTopDown ? camera->topDownHeight : camera->normalHeight;
+    camera->currentHeight += (targetHeight - camera->currentHeight) * camera->smoothSpeed * deltaTime;
+    
+    // Update camera position with smooth height transition
     float rad = glm_rad(camera->angleDeg);
     
     float x = playerPos[0] + camera->camDistance * cosf(rad);
     float z = playerPos[2] + camera->camDistance * sinf(rad);
-    float y = camera->camHeight;
+    float y = camera->currentHeight;
     
-    camera->position[0] = x;
-    camera->position[1] = y;
-    camera->position[2] = z;
+    // Apply screen shake offset
+    vec3 shakeOffset;
+    getShakeOffset(screenShake, shakeOffset);
     
-    // Target is player position with slight Y offset (like Java: playerPos.x, 2f, playerPos.z)
+    camera->position[0] = x + shakeOffset[0];
+    camera->position[1] = y + shakeOffset[1];
+    camera->position[2] = z + shakeOffset[2];
+    
+    // Smooth camera target Y following to prevent stretching during jump
+    float desiredTargetY = playerPos[1] + 1.5f; // Follow player Y with offset
+    camera->targetY += (desiredTargetY - camera->targetY) * camera->smoothSpeed * deltaTime;
+    
+    // Target follows player smoothly
     camera->target[0] = playerPos[0];
-    camera->target[1] = 2.0f;
+    camera->target[1] = camera->targetY;
     camera->target[2] = playerPos[2];
     
     // Create view matrix (like Java lookAt)

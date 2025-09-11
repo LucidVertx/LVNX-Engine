@@ -28,7 +28,7 @@ void initCamera(struct Camera* camera, float angleDeg) {
     // Initialize top-down mode variables
     camera->isTopDown = false;
     camera->normalHeight = 10.0f;
-    camera->topDownHeight = 25.0f;  // Much higher for top-down view
+    camera->topDownHeight = 85.0f;  // SÚPER ALTO para vista top-down como pediste
     camera->currentHeight = camera->normalHeight;
     
 }
@@ -62,9 +62,9 @@ void updateCamera(struct Camera* camera, float* playerPos, float deltaTime, stru
     camera->position[1] = y + shakeOffset[1];
     camera->position[2] = z + shakeOffset[2];
     
-    // Smooth camera target Y following to prevent stretching during jump
-    float desiredTargetY = playerPos[1] + 1.5f; // Follow player Y with offset
-    camera->targetY += (desiredTargetY - camera->targetY) * camera->smoothSpeed * deltaTime;
+    // ARREGLADO: Menos seguimiento Y para evitar estiramiento al saltar
+    float desiredTargetY = playerPos[1] + 0.5f; // Offset más bajo
+    camera->targetY += (desiredTargetY - camera->targetY) * (camera->smoothSpeed * 0.3f) * deltaTime; // MÁS LENTO
     
     // Target follows player smoothly
     camera->target[0] = playerPos[0];
