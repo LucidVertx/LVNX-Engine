@@ -1,5 +1,6 @@
 { pkgs }: {
     deps = [
+      pkgs.xorg.xorgserver
       pkgs.x11vnc
       pkgs.xvfb-run
       pkgs.pkg-config

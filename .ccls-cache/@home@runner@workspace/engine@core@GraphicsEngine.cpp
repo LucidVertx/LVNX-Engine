@@ -30,8 +30,8 @@ struct Camera camera;
 struct Ground ground;
 struct Cube cube;
 struct DayNightCycle dayNightCycle;
-struct ScreenShake screenShake;
 struct ParticleSystem particleSystem;
+struct PowerUpSystem powerUpSystem;
 unsigned int shaderProgram;
 
 // Current window dimensions
@@ -146,8 +146,8 @@ void init() {
     initGround(&ground);
     cube.initGL();
     initDayNightCycle(&dayNightCycle);
-    initScreenShake(&screenShake);
-    initParticleSystem(&particleSystem); // Initialize OpenGL resources for cube
+    initParticleSystem(&particleSystem);
+    initPowerUpSystem(&powerUpSystem); // Initialize OpenGL resources for cube
 
     // Init InputManager
     initInputManager(window.self);
@@ -197,16 +197,19 @@ void loop() {
         cube.update(deltaTime);
 
         // Update camera
-        updateCamera(&camera, cube.getPosition(), deltaTime, &screenShake);
+        updateCamera(&camera, cube.getPosition(), deltaTime);
         
         // Update day/night cycle
         updateDayNightCycle(&dayNightCycle, deltaTime);
         
-        // Update screen shake
-        updateScreenShake(&screenShake, deltaTime);
-        
         // Update particle system
         updateParticleSystem(&particleSystem, deltaTime);
+        
+        // Update power-up system
+        updatePowerUpSystem(&powerUpSystem, deltaTime, cube.getPosition());
+        
+        // Check power-up collision
+        checkPowerUpCollision(&powerUpSystem, cube.getPosition(), 2.0f);
 
         // Clear screen
         glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
@@ -230,7 +233,7 @@ void loop() {
         
         setShaderVec3(shaderProgram, "fogColor", currentFogColor);
         setShaderVec3(shaderProgram, "playerPos", cube.getPosition());
-        setShaderFloat(shaderProgram, "playerGlowRadius", 15.0f);
+        setShaderFloat(shaderProgram, "playerGlowRadius", getPowerUpGlowRadius(&powerUpSystem));
         setShaderFloat(shaderProgram, "time", currentFrame);
         setShaderFloat(shaderProgram, "screenResolutionX", (float)currentWindowWidth);
         setShaderFloat(shaderProgram, "screenResolutionY", (float)currentWindowHeight);

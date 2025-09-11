@@ -1,0 +1,100 @@
+[1] 2284
+mkdir -p ./bin
+g++ engine/main.cpp engine/input/*.cpp engine/core/*.cpp engine/core/entities/camera/*.cpp engine/core/statics/*.cpp engine/core/entities/cube/*.cpp engine/core/visuals/*.cpp engine/core/systems/*.cpp lib/src/glad.cpp -Ilib -Iengine -Wall -Wextra -std=c++11 -ldl -lglfw -lm -o ./bin/main
+11/09/2025 06:09:00 passing arg to libvncserver: -listen
+11/09/2025 06:09:00 passing arg to libvncserver: 0.0.0.0
+11/09/2025 06:09:00 passing arg to libvncserver: -rfbport
+11/09/2025 06:09:00 passing arg to libvncserver: 5900
+11/09/2025 06:09:00 x11vnc version: 0.9.17 lastmod: 2025-04-11  pid: 2286
+11/09/2025 06:09:00 
+11/09/2025 06:09:00 wait_for_client: WAIT:99
+11/09/2025 06:09:00 
+11/09/2025 06:09:00 initialize_screen: fb_depth/fb_bpp/fb_Bpl 24/32/2560
+11/09/2025 06:09:00 
+11/09/2025 06:09:00 Listening for VNC connections on TCP port 5900
+11/09/2025 06:09:00 Listening for VNC connections on TCP6 port 5900
+11/09/2025 06:09:00 listen6: bind: Address already in use
+11/09/2025 06:09:00 Not listening on IPv6 interface.
+11/09/2025 06:09:00 
+
+The VNC desktop is:      8a9450a638dd:0
+PORT=5900
+engine/main.cpp: In function ‘void clearScreen()’:
+engine/main.cpp:12:15: warning: ignoring return value of ‘int system(const char*)’ declared with attribute ‘warn_unused_result’ [-Wunused-result]
+   12 |         system("clear");
+      |         ~~~~~~^~~~~~~~~
+11/09/2025 06:09:01 Got connection from client 172.31.109.130
+11/09/2025 06:09:01   0 other clients
+11/09/2025 06:09:01 Got 'ws' WebSockets handshake
+11/09/2025 06:09:01   - webSocketsHandshake: using binary/raw encoding
+11/09/2025 06:09:01   - WebSockets client version hybi-13
+11/09/2025 06:09:01 incr accepted_client=1 for 172.31.109.130:54574  sock=5
+11/09/2025 06:09:01 wait_for_client: got client
+11/09/2025 06:09:01 XOpenDisplay(":99") failed.
+11/09/2025 06:09:01 Trying again with XAUTHLOCALHOSTNAME=localhost ...
+
+11/09/2025 06:09:01 ***************************************
+11/09/2025 06:09:01 *** XOpenDisplay failed (:99)
+
+*** x11vnc was unable to open the X DISPLAY: ":99", it cannot continue.
+*** There may be "Xlib:" error messages above with details about the failure.
+
+Some tips and guidelines:
+
+** An X server (the one you wish to view) must be running before x11vnc is
+   started: x11vnc does not start the X server.  (however, see the -create
+   option if that is what you really want).
+
+** You must use -display <disp>, -OR- set and export your $DISPLAY
+   environment variable to refer to the display of the desired X server.
+ - Usually the display is simply ":0" (in fact x11vnc uses this if you forget
+   to specify it), but in some multi-user situations it could be ":1", ":2",
+   or even ":137".  Ask your administrator or a guru if you are having
+   difficulty determining what your X DISPLAY is.
+
+** Next, you need to have sufficient permissions (Xauthority) 
+   to connect to the X DISPLAY.   Here are some Tips:
+
+ - Often, you just need to run x11vnc as the user logged into the X session.
+   So make sure to be that user when you type x11vnc.
+ - Being root is usually not enough because the incorrect MIT-MAGIC-COOKIE
+   file may be accessed.  The cookie file contains the secret key that
+   allows x11vnc to connect to the desired X DISPLAY.
+ - You can explicitly indicate which MIT-MAGIC-COOKIE file should be used
+   by the -auth option, e.g.:
+       x11vnc -auth /home/someuser/.Xauthority -display :0
+       x11vnc -auth /tmp/.gdmzndVlR -display :0
+   you must have read permission for the auth file.
+   See also '-auth guess' and '-findauth' discussed below.
+
+** If NO ONE is logged into an X session yet, but there is a greeter login
+   program like "gdm", "kdm", "xdm", or "dtlogin" running, you will need
+   to find and use the raw display manager MIT-MAGIC-COOKIE file.
+   Some examples for various display managers:
+
+     gdm:     -auth /var/gdm/:0.Xauth
+              -auth /var/lib/gdm/:0.Xauth
+     kdm:     -auth /var/lib/kdm/A:0-crWk72
+              -auth /var/run/xauth/A:0-crWk72
+     xdm:     -auth /var/lib/xdm/authdir/authfiles/A:0-XQvaJk
+     dtlogin: -auth /var/dt/A:0-UgaaXa
+
+   Sometimes the command "ps wwwwaux | grep auth" can reveal the file location.
+
+   Starting with x11vnc 0.9.9 you can have it try to guess by using:
+
+              -auth guess
+
+   (see also the x11vnc -findauth option.)
+
+   Only root will have read permission for the file, and so x11vnc must be run
+   as root (or copy it).  The random characters in the filenames will of course
+   change and the directory the cookie file resides in is system dependent.
+
+See also: http://www.karlrunge.com/x11vnc/faq.html
+_XSERVTransmkdir: Owner of /tmp/.X11-unix should be set to root
+The XKEYBOARD keymap compiler (xkbcomp) reports:
+> Warning:          Could not resolve keysym XF86RefreshRateToggle
+> Warning:          Could not resolve keysym XF86Accessibility
+> Warning:          Could not resolve keysym XF86DoNotDisturb
+Errors from xkbcomp are not fatal to the X server
