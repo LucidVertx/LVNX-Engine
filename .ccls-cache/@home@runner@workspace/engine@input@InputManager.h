@@ -1,0 +1,46 @@
+#ifndef INPUT_MANAGER_H
+#define INPUT_MANAGER_H
+
+#include <GLFW/glfw3.h>
+#include "cglm/cglm.h"
+#include <stdbool.h>
+
+#ifdef __cplusplus
+extern "C" {
+#endif
+
+// Input keys
+typedef enum {
+    INPUT_KEY_W,
+    INPUT_KEY_A,
+    INPUT_KEY_S,
+    INPUT_KEY_D,
+    INPUT_KEY_SPACE
+} InputKey;
+
+// Estado de entradas
+struct InputState {
+    bool moveForward;   
+    bool moveLeft;      
+    bool moveBackward;  
+    bool moveRight;     
+    bool jump;          
+};
+
+// Estado global
+extern struct InputState g_inputState;
+
+// Funciones
+void initInputManager(GLFWwindow* window);
+void keyCallback(GLFWwindow* window, int key, int scancode, int action, int mods);
+void updateInputState(GLFWwindow* window);
+bool isKeyPressed(InputKey key);
+void getMovementVector(vec2 out);
+bool shouldJump();
+void cleanupInputManager();
+
+#ifdef __cplusplus
+}
+#endif
+
+#endif
