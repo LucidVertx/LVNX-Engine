@@ -84,10 +84,9 @@ void init() {
     };
 
     if (!(created = tryCreate(GLFW_EGL_CONTEXT_API, 3, 3, "EGL OpenGL")) &&
-        !(created = tryCreate(GLFW_EGL_CONTEXT_API, 2, 1, "EGL OpenGL")) &&
-        !(created = tryCreate(GLFW_OSMESA_CONTEXT_API, 3, 3, "OSMesa OpenGL")) &&
-        !(created = tryCreate(GLFW_OSMESA_CONTEXT_API, 2, 1, "OSMesa OpenGL"))) {
-        printf("[GE] Failed to create any OpenGL context (EGL/OSMesa).\n");
+        !(created = tryCreate(GLFW_OSMESA_CONTEXT_API, 3, 3, "OSMesa OpenGL"))) {
+        printf("[GE] Failed to create OpenGL 3.3 context (EGL/OSMesa).\n");
+        printf("[GE] This engine requires OpenGL 3.3+ for modern features.\n");
         glfwTerminate();
         exit(1);
     }
@@ -114,8 +113,20 @@ void init() {
         exit(1);
     }
 
+    // Verify OpenGL 3.3+ is available for modern features
+    if (!GLAD_GL_VERSION_3_3) {
+        printf("[GE] OpenGL 3.3+ required but not available\n");
+        printf("[GE] This engine uses VAOs, modern shaders, and other 3.3+ features\n");
+        terminateWindow();
+        exit(1);
+    }
+
     const GLubyte* version = glGetString(GL_VERSION);
+    const GLubyte* vendor = glGetString(GL_VENDOR);
+    const GLubyte* renderer = glGetString(GL_RENDERER);
     printf("OpenGL Version      : %s\n", version ? (char*)version : "Unknown");
+    printf("OpenGL Vendor       : %s\n", vendor ? (char*)vendor : "Unknown");
+    printf("OpenGL Renderer     : %s\n", renderer ? (char*)renderer : "Unknown");
 
     glEnable(GL_DEPTH_TEST);
 
