@@ -4,7 +4,7 @@
 #include "../entities/cube/Cube.h"
 #include <cstdio>
 
-void Ground(struct Ground* ground) {
+void initGround(struct Ground* ground) {
     // Ground vertices (large plane)
     float vertices[] = {
         // positions             // normals           // texture coords

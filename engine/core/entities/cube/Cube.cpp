@@ -26,7 +26,15 @@ static unsigned int indices[] = {
     0, 1, 5, 5, 4, 0  // abajo
 };
 
-Cube::Cube() : position{0.0f, 0.0f, 0.0f} {
+Cube::Cube() : position{0.0f, 0.0f, 0.0f}, VAO(0), VBO(0), EBO(0) {
+    // OpenGL initialization moved to initCube()
+}
+
+Cube::~Cube() {
+    // OpenGL cleanup moved to cleanupCube()
+}
+
+void Cube::initCube() {
     glGenVertexArrays(1, &VAO);
     glGenBuffers(1, &VBO);
     glGenBuffers(1, &EBO);
@@ -46,10 +54,19 @@ Cube::Cube() : position{0.0f, 0.0f, 0.0f} {
     glBindVertexArray(0);
 }
 
-Cube::~Cube() {
-    glDeleteVertexArrays(1, &VAO);
-    glDeleteBuffers(1, &VBO);
-    glDeleteBuffers(1, &EBO);
+void Cube::cleanupCube() {
+    if (VAO != 0) {
+        glDeleteVertexArrays(1, &VAO);
+        VAO = 0;
+    }
+    if (VBO != 0) {
+        glDeleteBuffers(1, &VBO);
+        VBO = 0;
+    }
+    if (EBO != 0) {
+        glDeleteBuffers(1, &EBO);
+        EBO = 0;
+    }
 }
 
 void Cube::render() {

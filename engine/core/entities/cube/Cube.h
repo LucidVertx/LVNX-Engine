@@ -12,6 +12,8 @@ public:
     Cube();
     ~Cube();
 
+    void initCube();
+    void cleanupCube();
     void render();
     void initOnGround(Ground* ground);
 

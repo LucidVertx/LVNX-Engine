@@ -109,6 +109,10 @@ void init() {
         exit(1);
     }
 
+    // Print OpenGL version after GLAD is loaded
+    const GLubyte* version = glGetString(GL_VERSION);
+    printf("OpenGL Version      : %s\n", version ? (char*)version : "Unknown");
+
     glEnable(GL_DEPTH_TEST);
     
     // Set up callbacks
@@ -116,8 +120,9 @@ void init() {
     glfwSetFramebufferSizeCallback(window.self, framebufferSizeCallback);
     glViewport(0, 0, currentWindowWidth, currentWindowHeight);
     
-    Camera(&camera, 45.0f);
-    Ground(&ground);
+    initCamera(&camera, 45.0f);
+    initGround(&ground);
+    cube.initCube();
     
     // Load shaders
     shaderProgram = createShaderProgram("res/shaders/shaders.vertx", "res/shaders/shaders.frag");
@@ -186,6 +191,7 @@ void loop() {
 
     // Cleanup
     cleanupGround(&ground);
+    cube.cleanupCube();
     deleteShaderProgram(shaderProgram);
     terminateWindow();
 }

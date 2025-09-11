@@ -2,7 +2,7 @@
 #include <cmath>
 #include <cstdio>
 
-void Camera(struct Camera* camera, float angleDeg) {
+void initCamera(struct Camera* camera, float angleDeg) {
     // Initialize like Java constructor: new Cam(45f)
     glm_vec3_copy((vec3){0.0f, 12.0f, 0.0f}, camera->position);
     glm_vec3_copy((vec3){0.0f, 0.0f, 0.0f}, camera->target);
