@@ -26,4 +26,4 @@ outputType = "vnc"
 
 [[workflows.workflow.tasks]]
 task = "shell.exec"
-args = "make compile && DISPLAY=:1 ./bin/main"
+args = "make compile && xvfb-run -a -s \"-screen 0 1280x720x24\" env LIBGL_ALWAYS_SOFTWARE=1 MESA_LOADER_DRIVER_OVERRIDE=llvmpipe GALLIUM_DRIVER=llvmpipe ./bin/main"
