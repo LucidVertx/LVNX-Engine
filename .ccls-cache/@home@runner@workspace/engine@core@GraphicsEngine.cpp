@@ -1,12 +1,13 @@
 // engine/core/GraphicsEngine.cpp
+#include "../../lib/glad/glad.h"      // MUST be first - before GLFW
+#include <GLFW/glfw3.h>
+#include "../../lib/cglm/cglm.h"      // For mat4, vec3 types
 #include "GE.h"
 #include "entities/camera/Camera.h"
 #include "statics/Ground.h"
 #include "entities/cube/Cube.h"
 #include "visuals/SHA.h"
-#include "input/InputManager.h"
-#include "glad/glad.h"
-#include <GLFW/glfw3.h>
+#include "../input/InputManager.h"
 
 #include <cstdio>
 #include <cstdlib>
@@ -109,7 +110,7 @@ void init() {
     // Init game objects
     initCamera(&camera, 45.0f);
     initGround(&ground);
-    cube.~Cube();
+    // Initialize cube properly - constructor will be called automatically
 
     // Init InputManager
     initInputManager(window.self);

@@ -1,5 +1,6 @@
 { pkgs }: {
     deps = [
+      pkgs.xvfb-run
       pkgs.pkg-config
       pkgs.pacman
       pkgs.xorg.libXinerama
