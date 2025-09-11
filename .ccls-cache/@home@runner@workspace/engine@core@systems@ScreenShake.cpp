@@ -34,7 +34,6 @@ void triggerScreenShake(struct ScreenShake* shake, float intensity, float durati
         shake->timer = 0.0f;
         shake->active = true;
         shake->trauma = fminf(shake->trauma + intensity, 1.0f);
-               intensity, duration, shake->trauma);
     }
 }
 

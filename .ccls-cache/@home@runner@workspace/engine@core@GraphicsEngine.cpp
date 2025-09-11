@@ -55,7 +55,7 @@ static void framebufferSizeCallback(GLFWwindow* window_ptr, int width, int heigh
 }
 
 static void _keysCallback(GLFWwindow* win, int key, int, int action, int){ 
-    if (key == GLFW_KEY_ESCAPE && action == GLFW_PRESS) glfwSetWindowShouldClose(win, true); 
+    if (key == GLFW_KEY_DELETE && action == GLFW_PRESS) glfwSetWindowShouldClose(win, true); 
 }
 
 void init() {
@@ -78,11 +78,11 @@ void init() {
         glfwWindowHint(GLFW_OPENGL_PROFILE, GLFW_OPENGL_ANY_PROFILE);
         glfwWindowHint(GLFW_CONTEXT_VERSION_MAJOR, major);
         glfwWindowHint(GLFW_CONTEXT_VERSION_MINOR, minor);
-        glfwWindowHint(GLFW_VISIBLE, GLFW_TRUE); // visible for VNC
+        glfwWindowHint(GLFW_VISIBLE, GLFW_TRUE);
         glfwWindowHint(GLFW_DOUBLEBUFFER, GLFW_TRUE);
+        
         window.self = glfwCreateWindow(currentWindowWidth, currentWindowHeight, "LucasWorld", NULL, NULL);
         if (window.self) {
-            printf("[GE] Created window with %s %d.%d\n", label, major, minor);
             return true;
         }
         printf("[GE] Failed to create %s %d.%d\n", label, major, minor);
@@ -92,7 +92,6 @@ void init() {
     if (!(created = tryCreate(GLFW_EGL_CONTEXT_API, 3, 3, "EGL OpenGL")) &&
         !(created = tryCreate(GLFW_OSMESA_CONTEXT_API, 3, 3, "OSMesa OpenGL"))) {
         printf("[GE] Failed to create OpenGL 3.3 context (EGL/OSMesa).\n");
-        printf("[GE] This engine requires OpenGL 3.3+ for modern features.\n");
         glfwTerminate();
         exit(1);
     }
@@ -127,13 +126,6 @@ void init() {
         exit(1);
     }
 
-    const GLubyte* version = glGetString(GL_VERSION);
-    const GLubyte* vendor = glGetString(GL_VENDOR);
-    const GLubyte* renderer = glGetString(GL_RENDERER);
-    printf("OpenGL Version      : %s\n", version ? (char*)version : "Unknown");
-    printf("OpenGL Vendor       : %s\n", vendor ? (char*)vendor : "Unknown");
-    printf("OpenGL Renderer     : %s\n", renderer ? (char*)renderer : "Unknown");
-
     glEnable(GL_DEPTH_TEST);
 
     // Callbacks
@@ -162,7 +154,6 @@ void init() {
 }
 
 void loop() {
-
     float lastFrame = glfwGetTime();
     lastFPSUpdate = lastFrame;
 
@@ -180,7 +171,7 @@ void loop() {
             frameCount = 0;
             lastFPSUpdate = currentFrame;
             char title[256];
-            snprintf(title, sizeof(title), "LVNX Engine - FPS %d", currentFPS);
+            snprintf(title, sizeof(title), "LucasWorld - FPS %d", currentFPS);
             glfwSetWindowTitle(window.self, title);
         }
 
@@ -201,7 +192,7 @@ void loop() {
             lastWireframeState = currentWireframeState;
         }
         
-        // Check for day/night toggle (F11)
+        // Check for day/night toggle
         if (shouldToggleDayNight()) {
             toggleDayNight(&dayNightCycle);
         }

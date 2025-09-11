@@ -17,18 +17,20 @@ void clearScreen() {
         }
     }
     printf("Debugging SYS:\n\n");
-    printf("Game                : LVNX Engine\n");
-    printf("Game Version        : 0.7.18 DEV\n");
+    printf("Game                : LucasWorld\n");
+    printf("Game Version        : 0.10.26 DEV\n");
     printf("----------------------------------\n");
-    printf("GE Initialized...\n");
-    printf("IM Initialized...\n");
-    
 }
 
 int main() {
     // Initialize graphics engine
     init();
     clearScreen();
+    
+    // Debugs
+    printf("GE Initialized...\n");
+    printf("IM Initialized...\n");
+    printf("[GE] Render Scene/Obj/Cube/Shaders\n");
     
     // Start game loop
     loop();
