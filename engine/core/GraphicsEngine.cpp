@@ -213,6 +213,13 @@ void loop() {
 
         // Render
         renderGround(&ground, shaderProgram, *view, *projection);
+        
+        // Set cube model matrix (translate to cube position)
+        mat4 cubeModel;
+        glm_mat4_identity(cubeModel);
+        glm_translate(cubeModel, (vec3){cube.getPosition()[0], cube.getPosition()[1], cube.getPosition()[2]});
+        setShaderMat4(shaderProgram, "model", cubeModel);
+        
         cube.render();
 
         glfwSwapBuffers(window.self);
