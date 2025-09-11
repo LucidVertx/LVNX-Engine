@@ -1,0 +1,159 @@
+#version 330 core
+
+in vec3 FragPos;
+in vec3 Normal;
+in vec2 TexCoords;
+
+out vec4 FragColor;
+
+uniform sampler2D textureSampler;
+
+// =============================
+// Iluminación y niebla: parámetros editables
+// =============================
+uniform vec3 fogColor;         // Color de la niebla
+
+// Orbe principal
+uniform vec3 orb1Pos = vec3(0.5, 1.0, 0.0);
+uniform vec3 orb1Color = vec3(1.00, 0.96, 0.85);
+uniform float orb1Radius = 90.0;
+
+// Orbe secundario
+uniform vec3 orb2Pos = vec3(250.0, 2.0, 0.0);
+uniform vec3 orb2Color = vec3(0.78, 0.88, 1.00);
+uniform float orb2Radius = 75.0;
+
+// Halo del jugador
+uniform vec3 playerPos;
+uniform float playerGlowRadius; // Radio del halo del jugador
+
+// Uniforms para efectos CRT
+uniform float screenResolutionX; // ancho en px
+uniform float screenResolutionY; // alto en px
+uniform float scanlineStrength;  // 0.0 - 1.0
+uniform float vignetteStrength;  // 0.0 - 1.0
+
+// Uniforms para efectos extra
+uniform float time;              // tiempo (segundos)
+uniform float flickerStrength;   // 0.0 - 1.0
+uniform float noiseStrength;     // 0.0 - 1.0
+
+// =============================
+// Funciones de iluminación
+// =============================
+vec3 calcAmbient(vec3 texColor) {
+    // Ambiente razonable para que los colores del sprite se vean
+    return 0.25 * texColor;
+}
+
+vec3 calcOrbLight(vec3 fragPos) {
+    // Luz suave y atmosférica desde dos "orbes"
+    float d1 = length(fragPos - orb1Pos);
+    float f1 = clamp(0.6 - (d1 / orb1Radius), 0.0, 0.6);
+    vec3 L1 = orb1Color * f1 * 0.9;
+
+    float d2 = length(fragPos - orb2Pos);
+    float f2 = clamp(0.6 - (d2 / orb2Radius), 0.0, 0.6);
+    vec3 L2 = orb2Color * f2 * 0.9;
+
+    return L1 + L2;
+}
+
+vec3 calcPlayerHalo(vec3 fragPos) {
+    // Halo sutil alrededor del jugador
+    float d = length(fragPos - playerPos);
+    float factor = clamp(1.0 - (d / playerGlowRadius), 0.0, 1.0);
+    // color del halo: cálido pero tenue
+    return vec3(1.0, 0.6, 0.45) * factor * 0.45;
+}
+
+vec3 retroTone(vec3 color) {
+    // Corrección de tono retro suave
+    color.r *= 0.82;
+    color.g *= 0.95;
+    color.b *= 0.82;
+
+    // pequeña ganancia cálida
+    float avg = (color.r + color.g + color.b) / 3.0;
+    color += vec3(0.015, 0.01, 0.006) * avg;
+
+    // gamma ligero para suavizar
+    color = pow(color, vec3(0.95));
+
+    return clamp(color, 0.0, 1.0);
+}
+
+// =============================
+// Efectos visuales
+// =============================
+float applyScanlines(float y) {
+    // scanlines suaves, dependientes de la resolución vertical
+    float freq = screenResolutionY > 0.0 ? (screenResolutionY * 0.5) : 360.0;
+    float s = sin(y * freq * 3.14159);
+    float t = 0.5 + 0.5 * s;
+    return mix(1.0, 0.78, scanlineStrength * t);
+}
+
+float applyVignette(vec2 uv) {
+    float d = distance(uv, vec2(0.5));
+    float vign = smoothstep(0.65, 0.95, d);
+    return mix(1.0, 1.0 - vignetteStrength * vign, vignetteStrength);
+}
+
+float applyFlicker(vec2 uv) {
+    float base = 0.98 + 0.02 * sin(time * 6.0 + uv.x * 12.0);
+    float rnd = 0.9 + 0.1 * fract(sin(time * 7.13) * 43758.5453);
+    return mix(1.0, base * rnd, flickerStrength);
+}
+
+float applyNoise(vec2 uv) {
+    // ruido pseudoaleatorio estable por fragmento
+    float n = fract(sin(dot(uv * time * 0.7, vec2(12.9898,78.233))) * 43758.5453);
+    return mix(1.0, 0.75 + 0.25 * n, noiseStrength);
+}
+
+float applyEdgeDark(vec2 uv) {
+    float d = distance(uv, vec2(0.5));
+    float e = smoothstep(0.45, 0.9, d);
+    return 1.0 - 0.5 * e * vignetteStrength;
+}
+
+// =============================
+// Main
+// =============================
+void main()
+{
+    vec4 texColor = texture(textureSampler, TexCoords);
+    if (texColor.a < 0.1)
+        discard;
+
+    // luz base y fuentes
+    vec3 color = calcAmbient(texColor.rgb);
+    color += calcOrbLight(FragPos);
+    color += calcPlayerHalo(FragPos);
+
+    // niebla: combinar entre color de niebla y color iluminado según influencia de orbes
+    float distOrb1 = length(FragPos - orb1Pos);
+    float fog1 = clamp((orb1Radius - distOrb1) / orb1Radius, 0.0, 0.45);
+    float distOrb2 = length(FragPos - orb2Pos);
+    float fog2 = clamp((orb2Radius - distOrb2) / orb2Radius, 0.0, 0.45);
+    float orbFog = max(fog1, fog2);
+
+    // mezcla parcial con la niebla global (fogColor)
+    color = mix(fogColor, color, orbFog * 0.92);
+
+    // tonos retro finales
+    color = retroTone(color);
+
+    // coordenadas pantalla para CRT effects
+    vec2 uv = gl_FragCoord.xy / vec2(screenResolutionX, screenResolutionY);
+
+    // scanlines + vignette + flicker + noise
+    color *= applyScanlines(uv.y);
+    color *= applyVignette(uv);
+    color *= applyFlicker(uv);
+    color *= applyNoise(uv);
+    color *= applyEdgeDark(uv);
+
+    FragColor = vec4(color, texColor.a);
+}
