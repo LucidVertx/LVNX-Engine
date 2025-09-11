@@ -22,15 +22,19 @@ name = "LVNX Engine"
 author = "agent"
 
 [workflows.workflow.metadata]
-outputType = "vnc"
+outputType = "console"
 
 [[workflows.workflow.tasks]]
 task = "shell.exec"
-args = "make compile && mkdir -p /tmp/runtime-runner && export XDG_RUNTIME_DIR=/tmp/runtime-runner && Xvfb :99 -screen 0 1024x768x24 -ac +extension GLX +render -nolisten tcp -noreset & sleep 3 && export DISPLAY=:99 && x11vnc -create -display :99 -nopw -listen 0.0.0.0 -xkb -forever -shared -bg -rfbport 5900 & sleep 2 && env LIBGL_ALWAYS_SOFTWARE=1 DISPLAY=:99 ./bin/main"
+args = "make compile && mkdir -p /tmp/runtime-runner && export XDG_RUNTIME_DIR=/tmp/runtime-runner && DISPLAY=:0 LIBGL_ALWAYS_SOFTWARE=1 ./bin/main"
 
 [[ports]]
 localPort = 6000
 externalPort = 6000
+
+[[ports]]
+localPort = 5000
+externalPort = 80
 
 [deployment]
 deploymentTarget = "vm"

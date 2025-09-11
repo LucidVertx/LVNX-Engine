@@ -1,5 +1,7 @@
 { pkgs }: {
     deps = [
+      pkgs.openbox
+      pkgs.novnc
       pkgs.xorg.xorgserver
       pkgs.x11vnc
       pkgs.xvfb-run
