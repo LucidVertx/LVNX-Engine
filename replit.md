@@ -1,11 +1,15 @@
-# Project Documentation
+# LVNX Engine - 3D Graphics Engine
 
 ## Overview
 
-This project appears to be a web application (specific details to be filled based on actual repository contents). Please update this section with:
-- The main purpose and functionality of the application
-- Target users or use cases
-- Key features and capabilities
+LVNX Engine es un motor gráfico 3D desarrollado en C++ con OpenGL. El proyecto incluye:
+- Motor de renderizado 3D con soporte para shaders avanzados
+- Sistema de cámara y control de jugador estilo Project Zomboid (WASD + salto)
+- Efectos visuales CRT retro (scanlines, vignette, flicker, noise)
+- Sistema de iluminación con halos y orbes de luz
+- Compatibilidad headless para entornos sin pantalla
+
+**Versión actual**: 0.5.49 DEV
 
 ## User Preferences
 
@@ -13,49 +17,71 @@ Preferred communication style: Simple, everyday language.
 
 ## System Architecture
 
-### Frontend Architecture
-- Framework/library used (e.g., React, Vue, vanilla JavaScript)
-- Build tools and bundlers
-- Styling approach (CSS, Tailwind, styled-components, etc.)
-- State management patterns
+### Graphics Engine (C++/OpenGL)
+- **Framework**: GLFW 3.x para gestión de ventanas
+- **OpenGL Loading**: GLAD para funciones OpenGL
+- **Matemáticas**: CGLM para operaciones de matrices y vectores
+- **Rendering**: OpenGL 3.3 Core Profile con fallback a 2.1
+- **Context Creation**: EGL primario con fallback a OSMesa para compatibilidad headless
 
-### Backend Architecture
-- Server framework (Express, Fastify, etc.)
-- API design patterns (REST, GraphQL, etc.)
-- Middleware and request handling
-- Error handling strategies
+### Core Components
+- **GraphicsEngine.cpp**: Motor principal, inicialización OpenGL, loop de juego
+- **Camera**: Sistema de cámara 3D con control de aspectRatio y matrices view/projection
+- **Ground**: Renderizado del terreno/piso
+- **Cube**: Entidad jugador con movimiento y renderizado
+- **InputManager**: Gestión de entrada de teclado (WASD, SPACE, ESC, F11)
+- **Shader System**: Carga y gestión de shaders con efectos CRT avanzados
 
-### Data Layer
-- Database technology (if any)
-- ORM/Query builder (Drizzle, Prisma, etc.)
-- Data modeling approach
-- Migration strategies
+### Rendering Pipeline
+- **Vertex Shaders**: Transformaciones de matrices (model, view, projection)
+- **Fragment Shaders**: Efectos CRT, iluminación, fog, scanlines, noise
+- **Uniforms**: Tiempo, resolución, posición jugador, configuración efectos
+- **Buffers**: VAO/VBO/EBO para geometría optimizada
 
-### Authentication & Authorization
-- Authentication methods
-- Session management
-- Access control patterns
-- Security measures
+### Resource Management
+- **Shaders**: `res/shaders/` (shaders.vertx, shaders.frag)
+- **Textures**: `res/textures/` (fl0.png para piso, cb.png para jugador)
+- **Audio**: `res/music/` (efectos y música de fondo)
+- **Models**: `res/models/` (modelos 3D en formato FBX)
+- **Fonts**: `res/fonts/` (LettersDance.ttf)
 
-## External Dependencies
+## Development Environment
 
-### Third-party Services
-- Payment processors
-- Email services
-- Cloud storage providers
-- Analytics services
+### Build System
+- **Makefile**: Compilación con g++ y flags optimizados
+- **Dependencies**: GLFW, OpenGL, CGLM, GLAD incluidas en `/lib`
+- **Target Platforms**: Linux (nativo), Windows (cross-compilation con MinGW)
 
-### APIs and Integrations
-- External API endpoints
-- Webhooks and event handling
-- Rate limiting considerations
+### Dependencies Management
+- **Included Libraries**: GLAD, CGLM, STB_Image en `/lib`
+- **System Libraries**: GLFW, OpenGL, libdl, libm
+- **Compilation**: `-std=c++11 -Wall -Wextra` con optimización `-O3` para release
 
-### Development Tools
-- Package managers
-- Testing frameworks
-- Deployment platforms
-- Monitoring and logging services
+### Workflow Configuration
+- **Development**: `make compile && xvfb-run -a env LIBGL_ALWAYS_SOFTWARE=1 ./main`
+- **Headless Execution**: Mesa software rendering con llvmpipe
+- **Cross-platform**: EGL + OSMesa fallback para máxima compatibilidad
+
+## Controls
+- **WASD**: Movimiento del jugador
+- **SPACE**: Saltar
+- **F11**: Alternar pantalla completa
+- **ESC**: Salir del juego
+
+## Technical Achievements
+
+### Recent Fixes (2025-09-11)
+- ✅ Resuelto: Errores de compilación por orden incorrecto de headers (GLAD antes GLFW)
+- ✅ Resuelto: Segmentation faults en entorno headless con EGL + OSMesa fallback
+- ✅ Implementado: Sistema robusto de inicialización OpenGL con validaciones defensivas
+- ✅ Mejorado: Compatibilidad headless para ejecución en servidores sin pantalla
+
+### Architecture Decisions
+- **Header Order**: GLAD → GLFW → CGLM para evitar conflictos OpenGL
+- **Context Strategy**: EGL primario, OSMesa fallback para máxima estabilidad
+- **Memory Safety**: Validaciones defensivas en inicialización OpenGL
+- **Cross-platform**: Mismo código base para Windows/Linux con diferente target de compilación
 
 ---
 
-*Note: This template should be customized based on the actual repository contents and architectural decisions.*
+*Motor desarrollado para renderizado 3D en tiempo real con enfoque en compatibilidad y efectos visuales retro.*

@@ -1,7 +1,7 @@
 // engine/core/GraphicsEngine.cpp
-#include <glad/glad.h>      // MUST be first - before GLFW
+#include "../../lib/glad/glad.h"      // MUST be first - before GLFW
 #include <GLFW/glfw3.h>
-#include <cglm/cglm.h>      // For mat4, vec3 types
+#include "../../lib/cglm/cglm.h"      // For mat4, vec3 types
 #include "GE.h"
 #include "entities/camera/Camera.h"
 #include "statics/Ground.h"
@@ -64,35 +64,52 @@ void init() {
     glfwSetErrorCallback(errorCallback);
 
     glfwDefaultWindowHints();
-    glfwWindowHint(GLFW_CONTEXT_VERSION_MAJOR, 3);
-    glfwWindowHint(GLFW_CONTEXT_VERSION_MINOR, 3);
-    glfwWindowHint(GLFW_VISIBLE, GLFW_TRUE);
-    glfwWindowHint(GLFW_DOUBLEBUFFER, GLFW_TRUE);
-    glfwWindowHint(GLFW_OPENGL_PROFILE, GLFW_OPENGL_CORE_PROFILE);
-
-    window.self = glfwCreateWindow(currentWindowWidth, currentWindowHeight, "LVNX Engine", NULL, NULL);
-    if (!window.self) {
-        printf("[GE] Failed to create GLFW window with OpenGL 3.3. Trying fallback...\n");
+    bool created = false;
+    auto tryCreate = [&](int api, int major, int minor, const char* label) {
         glfwDefaultWindowHints();
-        glfwWindowHint(GLFW_CONTEXT_VERSION_MAJOR, 2);
-        glfwWindowHint(GLFW_CONTEXT_VERSION_MINOR, 1);
+        glfwWindowHint(GLFW_CLIENT_API, GLFW_OPENGL_API);
+        glfwWindowHint(GLFW_CONTEXT_CREATION_API, api);
+        glfwWindowHint(GLFW_OPENGL_PROFILE, GLFW_OPENGL_ANY_PROFILE);
+        glfwWindowHint(GLFW_CONTEXT_VERSION_MAJOR, major);
+        glfwWindowHint(GLFW_CONTEXT_VERSION_MINOR, minor);
+        glfwWindowHint(GLFW_VISIBLE, GLFW_FALSE); // headless safe
+        glfwWindowHint(GLFW_DOUBLEBUFFER, GLFW_TRUE);
         window.self = glfwCreateWindow(currentWindowWidth, currentWindowHeight, "LVNX Engine", NULL, NULL);
-        if (!window.self) {
-            printf("[GE] Failed to create window even with fallback\n");
-            glfwTerminate();
-            exit(1);
-        } else {
-            printf("[GE] Successfully created window with OpenGL 2.1 fallback\n");
+        if (window.self) {
+            printf("[GE] Created window with %s %d.%d\n", label, major, minor);
+            return true;
         }
-    } else {
-        printf("[GE] Successfully created window with OpenGL 3.3\n");
+        printf("[GE] Failed to create %s %d.%d\n", label, major, minor);
+        return false;
+    };
+
+    if (!(created = tryCreate(GLFW_EGL_CONTEXT_API, 3, 3, "EGL OpenGL")) &&
+        !(created = tryCreate(GLFW_EGL_CONTEXT_API, 2, 1, "EGL OpenGL")) &&
+        !(created = tryCreate(GLFW_OSMESA_CONTEXT_API, 3, 3, "OSMesa OpenGL")) &&
+        !(created = tryCreate(GLFW_OSMESA_CONTEXT_API, 2, 1, "OSMesa OpenGL"))) {
+        printf("[GE] Failed to create any OpenGL context (EGL/OSMesa).\n");
+        glfwTerminate();
+        exit(1);
     }
 
     glfwMakeContextCurrent(window.self);
     glfwSwapInterval(1); // VSync
 
+    // Defensive checks to prevent segfaults
+    if (!glfwGetCurrentContext()) {
+        printf("[GE] No current context after make current\n");
+        terminateWindow();
+        exit(1);
+    }
+
     if (!gladLoadGLLoader((GLADloadproc)glfwGetProcAddress)) {
         printf("[GE] Failed to initialize GLAD\n");
+        terminateWindow();
+        exit(1);
+    }
+
+    if (!GLAD_GL_VERSION_1_1 || glad_glGetString == nullptr) {
+        printf("[GE] glGetString unavailable; driver/context broken\n");
         terminateWindow();
         exit(1);
     }
