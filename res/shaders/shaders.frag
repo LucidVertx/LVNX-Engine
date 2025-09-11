@@ -13,15 +13,15 @@ uniform sampler2D textureSampler;
 // =============================
 uniform vec3 fogColor;         // Color de la niebla
 
-// Orbe principal - tonalidad TERRORÍFICA
+// Orbe principal - tonalidad ATMOSFÉRICA con NIEBLA
 uniform vec3 orb1Pos = vec3(0.5, 1.0, 0.0);          // Posición del orbe 1
-uniform vec3 orb1Color = vec3(0.3, 0.6, 0.2);         // Verde enfermizo siniestro
-uniform float orb1Radius = 60.0;      // Radio reducido - más oscuridad
+uniform vec3 orb1Color = vec3(1.0, 0.95, 0.8);        // Cálido amarillento del archivo
+uniform float orb1Radius = 120.0;     // Radio extendido para más niebla
 
-// Orbe secundario - luz TERRORÍFICA complementaria  
-uniform vec3 orb2Pos = vec3(250, 2, 0);          // Posición del orbe 2
-uniform vec3 orb2Color = vec3(0.2, 0.3, 0.7);         // Azul frío y siniestro
-uniform float orb2Radius = 45.0;      // Radio reducido - más oscuridad
+// Orbe secundario - luz ATMOSFÉRICA azulada
+uniform vec3 orb2Pos = vec3(250, 2, 0);          // Posición del orbe 2  
+uniform vec3 orb2Color = vec3(0.8, 0.9, 1.0);         // Azul claro del archivo
+uniform float orb2Radius = 100.0;     // Radio extendido para más niebla
 
 // Halo del jugador
 uniform vec3 playerPos;        // Posición del jugador
@@ -42,38 +42,39 @@ uniform float noiseStrength; // 0.0 a 1.0
 // Funciones de iluminación
 // =============================
 vec3 calcAmbient(vec3 texColor) {
-    return 0.08 * texColor; // MUCHO más oscuro - ambiente terrorífico
+    return 0.05 * texColor; // BAJA LUZ - casi sin iluminación ambiental
 }
 
 vec3 calcOrbLight(vec3 fragPos) {
     float dist1 = length(fragPos - orb1Pos);
-    float factor1 = clamp(0.4 - (dist1 / orb1Radius), 0.0, 0.4); // Menos iluminación
-    vec3 light1 = orb1Color * factor1 * 1.5; // Más intenso pero localizado
+    float factor1 = clamp(0.3 - (dist1 / orb1Radius), 0.0, 0.3); // Luz suave y difusa
+    vec3 light1 = orb1Color * factor1 * 0.8; // Intensidad reducida para atmósfera
     
     float dist2 = length(fragPos - orb2Pos);
-    float factor2 = clamp(0.4 - (dist2 / orb2Radius), 0.0, 0.4); // Menos iluminación  
-    vec3 light2 = orb2Color * factor2 * 1.5; // Más intenso pero localizado
+    float factor2 = clamp(0.3 - (dist2 / orb2Radius), 0.0, 0.3); // Luz suave y difusa
+    vec3 light2 = orb2Color * factor2 * 0.8; // Intensidad reducida para atmósfera
     
     return light1 + light2;
 }
 
 vec3 calcPlayerHalo(vec3 fragPos) {
+    // SOMBRA DEL JUGADOR REMOVIDA - solo un glow muy sutil
     float dist = length(fragPos - playerPos);
     float factor = clamp(1.0 - (dist / playerGlowRadius), 0.0, 1.0);
-    return vec3(0.4, 0.5, 0.8) * factor * 0.3; // Halo frío y tenue - terrorífico
+    return vec3(1.0, 0.2, 0.2) * factor * 0.1; // Glow mínimo, casi invisible
 }
 
 vec3 retroTone(vec3 color) {
-    // TONALIDAD TERRORÍFICA RETRO - frío y siniestro
-    color.r *= 0.6;  // Rojo reducido drásticamente 
-    color.g *= 0.8;  // Verde ligeramente reducido
-    color.b *= 1.4;  // MÁS azul para frialdad terrorífica
+    // TONALIDAD ATMOSFÉRICA - colores del archivo con ajustes
+    color.r *= 0.7;  // Rojo del archivo
+    color.g *= 0.9;  // Verde del archivo  
+    color.b *= 0.7;  // Azul del archivo
     
-    // Tinte FRÍO y siniestro
-    color += vec3(0.01, 0.02, 0.08) * (color.r + color.g + color.b) / 3.0;
+    // Tinte cálido y neblinoso
+    color += vec3(0.02, 0.015, 0.01) * (color.r + color.g + color.b) / 3.0;
     
-    // Contraste más dramático
-    color = pow(color, vec3(1.3)); // Gamma más alto = más contraste
+    // Contraste suave para atmósfera neblinosa
+    color = pow(color, vec3(0.9)); // Gamma reducido = más suave
     
     return color;
 }
@@ -129,20 +130,20 @@ void main()
     color += calcOrbLight(FragPos);
     color += calcPlayerHalo(FragPos);
 
-    // NIEBLA TERRORÍFICA - más densa y siniestra
+    // NIEBLA ATMOSFÉRICA DENSA - como el archivo pero más intensa
     float playerDist = length(FragPos - playerPos);
-    float globalFogFactor = clamp(playerDist / 15.0, 0.0, 0.95); // Niebla MÁS densa - 15 unidades
+    float globalFogFactor = clamp(playerDist / 20.0, 0.0, 0.9); // Niebla densa pero suave
     
-    // Niebla de orbes (áreas iluminadas)
+    // Niebla de orbes - más sutil y atmosférica
     float distOrb1 = length(FragPos - orb1Pos);
-    float fogFactor1 = clamp((orb1Radius - distOrb1) / orb1Radius, 0.0, 1.0);
+    float fogFactor1 = clamp((orb1Radius - distOrb1) / orb1Radius, 0.0, 0.6); // Más suave
     float distOrb2 = length(FragPos - orb2Pos);
-    float fogFactor2 = clamp((orb2Radius - distOrb2) / orb2Radius, 0.0, 1.0);
+    float fogFactor2 = clamp((orb2Radius - distOrb2) / orb2Radius, 0.0, 0.6); // Más suave
     float orbClearFactor = max(fogFactor1, fogFactor2);
     
-    // Combinar nieblas: menos niebla cerca de orbes, más lejos del jugador
-    float finalFogFactor = globalFogFactor * (1.0 - orbClearFactor * 0.7);
-    color = mix(color, fogColor, finalFogFactor);
+    // Niebla volumétrica - efecto como el archivo
+    float finalFogFactor = mix(0.8, globalFogFactor, orbClearFactor); // Niebla base alta
+    color = mix(fogColor, color, orbClearFactor * 0.8); // Mezcla atmosférica
 
     color = retroTone(color);
 

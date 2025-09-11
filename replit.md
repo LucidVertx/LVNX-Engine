@@ -70,11 +70,14 @@ Preferred communication style: Simple, everyday language.
 
 ## Technical Achievements
 
-### Recent Fixes (2025-09-11)
+### Recent Updates (2025-09-11)
 - ✅ Resuelto: Errores de compilación por orden incorrecto de headers (GLAD antes GLFW)
 - ✅ Resuelto: Segmentation faults en entorno headless con EGL + OSMesa fallback
 - ✅ Implementado: Sistema robusto de inicialización OpenGL con validaciones defensivas
 - ✅ Mejorado: Compatibilidad headless para ejecución en servidores sin pantalla
+- ✅ **NUEVO**: Shaders atmosféricos con baja luz y niebla densa implementados
+- ✅ **NUEVO**: Sistemas dinámicos: partículas, power-ups, audio 3D, UI, día/noche
+- ✅ **NUEVO**: Efectos visuales avanzados: screen shake, CRT retro, atmósfera neblinosa
 
 ### Architecture Decisions
 - **Header Order**: GLAD → GLFW → CGLM para evitar conflictos OpenGL
