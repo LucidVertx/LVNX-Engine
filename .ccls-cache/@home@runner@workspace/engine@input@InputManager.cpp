@@ -19,6 +19,9 @@ void initInputManager(GLFWwindow* window) {
     printf("[InputManager] Sistema de input inicializado:\n");
     printf("  - WASD: Movimiento del jugador\n");
     printf("  - SPACE: Salto\n");
+    printf("  - SHIFT: Correr\n");
+    printf("  - R: Respawn\n");
+    printf("  - M: Modo top-down\n");
     printf("  - ESC: Salir\n");
     printf("  - F11: Pantalla completa\n");
 }
@@ -49,6 +52,8 @@ void keyCallback(GLFWwindow* window, int key, int scancode, int action, int mods
             case GLFW_KEY_S: g_inputState.moveBackward = true; break;
             case GLFW_KEY_D: g_inputState.moveRight = true; break;
             case GLFW_KEY_SPACE: g_inputState.jump = true; break;
+            case GLFW_KEY_LEFT_SHIFT: 
+            case GLFW_KEY_RIGHT_SHIFT: g_inputState.sprint = true; break;
         }
     } else if (action == GLFW_RELEASE) {
         switch (key) {
@@ -57,6 +62,16 @@ void keyCallback(GLFWwindow* window, int key, int scancode, int action, int mods
             case GLFW_KEY_S: g_inputState.moveBackward = false; break;
             case GLFW_KEY_D: g_inputState.moveRight = false; break;
             case GLFW_KEY_SPACE: g_inputState.jump = false; break;
+            case GLFW_KEY_LEFT_SHIFT: 
+            case GLFW_KEY_RIGHT_SHIFT: g_inputState.sprint = false; break;
+        }
+    }
+    
+    // Manejar teclas de acción única (solo press)
+    if (action == GLFW_PRESS) {
+        switch (key) {
+            case GLFW_KEY_R: g_inputState.respawn = true; break;
+            case GLFW_KEY_M: g_inputState.topDownMode = !g_inputState.topDownMode; break;
         }
     }
 }
@@ -70,6 +85,10 @@ void updateInputState(GLFWwindow* window) {
     g_inputState.moveBackward = (glfwGetKey(window, GLFW_KEY_S) == GLFW_PRESS);
     g_inputState.moveRight    = (glfwGetKey(window, GLFW_KEY_D) == GLFW_PRESS);
     g_inputState.jump         = (glfwGetKey(window, GLFW_KEY_SPACE) == GLFW_PRESS);
+    g_inputState.sprint       = (glfwGetKey(window, GLFW_KEY_LEFT_SHIFT) == GLFW_PRESS || 
+                                glfwGetKey(window, GLFW_KEY_RIGHT_SHIFT) == GLFW_PRESS);
+    
+    // Respawn se resetea después de ser procesado
 }
 
 bool isKeyPressed(InputKey key) {
@@ -109,6 +128,22 @@ void getMovementVector(float out[2], float cameraAngleDeg) {
 
 bool shouldJump() {
     return g_inputState.jump;
+}
+
+bool shouldSprint() {
+    return g_inputState.sprint;
+}
+
+bool shouldRespawn() {
+    if (g_inputState.respawn) {
+        g_inputState.respawn = false; // Reset after reading
+        return true;
+    }
+    return false;
+}
+
+bool shouldToggleTopDown() {
+    return g_inputState.topDownMode;
 }
 
 void cleanupInputManager() {

@@ -50,6 +50,7 @@ vec3 calcPlayerHalo(vec3 fragPos) {
     float d = length(fragPos - playerPos);
     float factor = clamp(1.0 - (d / playerGlowRadius), 0.0, 1.0);
     float falloff = factor * factor;
+    // 🔴 Halo rojo débil
     return vec3(1.0, 0.1, 0.1) * falloff * 0.35;
 }
 
@@ -112,8 +113,8 @@ void main()
     // NIEBLA más negra y densa
     float distOrb1 = length(FragPos - orb1Pos);
     float playerDist = length(FragPos - playerPos);
-    float orbClear = smoothstep(orb1Radius, 0.0, distOrb1);
-    float haloClear = smoothstep(playerGlowRadius, 0.0, playerDist);
+    float orbClear = 1.0 - smoothstep(0.0, orb1Radius, distOrb1);
+    float haloClear = 1.0 - smoothstep(0.0, playerGlowRadius, playerDist);
     float lightVis = max(orbClear, haloClear);
     float visibility = clamp(0.2 + 0.8 * lightVis, 0.2, 0.95);
     color = mix(fogColor, color, visibility);

@@ -30,11 +30,18 @@ struct Camera {
     // Smooth following variables
     float targetY;       // Target Y position for smooth following
     float smoothSpeed;   // Speed for camera interpolation
+    
+    // Top-down mode variables
+    bool isTopDown;      // Current camera mode
+    float normalHeight;  // Normal camera height
+    float topDownHeight; // Top-down camera height
+    float currentHeight; // Current interpolated height
 };
 
 // Camera functions (matching Java Cam class)
 void initCamera(struct Camera* camera, float angleDeg);
-void updateCamera(struct Camera* camera, float* playerPos, float deltaTime);
+struct ScreenShake;
+void updateCamera(struct Camera* camera, float* playerPos, float deltaTime, struct ScreenShake* screenShake);
 mat4* getViewMatrix(struct Camera* camera);
 mat4* getProjectionMatrix(struct Camera* camera, float aspect);
 

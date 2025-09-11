@@ -98,3 +98,16 @@ void getAtmosphereColors(struct DayNightCycle* cycle, vec3 skyColor, vec3 fogCol
     glm_vec3_copy(cycle->skyColor, skyColor);
     glm_vec3_copy(cycle->fogColor, fogColor);
 }
+
+void toggleDayNight(struct DayNightCycle* cycle) {
+    // Alternar entre día (12:00) y noche (0:00/24:00)
+    if (cycle->isNight) {
+        cycle->timeOfDay = 12.0f;  // Cambiar a mediodía
+        cycle->isNight = false;
+        printf("[DayNightCycle] ¡MANUAL! Cambiado a DÍA - Hora: %.1f:00\n", cycle->timeOfDay);
+    } else {
+        cycle->timeOfDay = 0.0f;   // Cambiar a medianoche  
+        cycle->isNight = true;
+        printf("[DayNightCycle] ¡MANUAL! Cambiado a NOCHE - Hora: %.1f:00\n", cycle->timeOfDay);
+    }
+}

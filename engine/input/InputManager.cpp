@@ -23,7 +23,7 @@ void initInputManager(GLFWwindow* window) {
     printf("  - R: Respawn\n");
     printf("  - M: Modo top-down\n");
     printf("  - ESC: Salir\n");
-    printf("  - F11: Pantalla completa\n");
+    printf("  - F11: Alternar día/noche\n");
 }
 
 void keyCallback(GLFWwindow* window, int key, int scancode, int action, int mods) {
@@ -38,8 +38,9 @@ void keyCallback(GLFWwindow* window, int key, int scancode, int action, int mods
                 glfwSetWindowShouldClose(window, GLFW_TRUE);
                 break;
             case GLFW_KEY_F11:
-                // Alternar pantalla completa (manejado en otro lugar)
-                printf("[InputManager] Alternando pantalla completa\n");
+                // Alternar día/noche
+                g_inputState.toggleDayNight = true;
+                printf("[InputManager] Alternando día/noche\n");
                 break;
         }
     }
@@ -144,6 +145,14 @@ bool shouldRespawn() {
 
 bool shouldToggleTopDown() {
     return g_inputState.topDownMode;
+}
+
+bool shouldToggleDayNight() {
+    if (g_inputState.toggleDayNight) {
+        g_inputState.toggleDayNight = false; // Reset after reading
+        return true;
+    }
+    return false;
 }
 
 void cleanupInputManager() {

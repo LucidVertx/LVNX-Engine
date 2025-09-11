@@ -35,6 +35,9 @@ void getSunDirection(struct DayNightCycle* cycle, vec3 sunDir);
 // Get current atmosphere colors for rendering
 void getAtmosphereColors(struct DayNightCycle* cycle, vec3 skyColor, vec3 fogColor);
 
+// Manual toggle between day and night
+void toggleDayNight(struct DayNightCycle* cycle);
+
 #ifdef __cplusplus
 }
 #endif

@@ -32,10 +32,6 @@ args = "make compile && LIBGL_ALWAYS_SOFTWARE=1 MESA_LOADER_DRIVER_OVERRIDE=llvm
 localPort = 6000
 externalPort = 6000
 
-[[ports]]
-localPort = 36923
-externalPort = 80
-
 [deployment]
 deploymentTarget = "vm"
 run = ["bash", "-c", "LIBGL_ALWAYS_SOFTWARE=1 MESA_LOADER_DRIVER_OVERRIDE=llvmpipe GALLIUM_DRIVER=llvmpipe ./bin/main"]

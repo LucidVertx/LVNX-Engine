@@ -187,6 +187,11 @@ void loop() {
 
         // Input
         updateInputState(window.self);
+        
+        // Check for day/night toggle (F11)
+        if (shouldToggleDayNight()) {
+            toggleDayNight(&dayNightCycle);
+        }
 
         // Update cube/player
         cube.update(deltaTime);
