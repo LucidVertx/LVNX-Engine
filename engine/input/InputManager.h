@@ -24,7 +24,10 @@ struct InputState {
     bool moveLeft;      
     bool moveBackward;  
     bool moveRight;     
-    bool jump;          
+    bool jump;
+    bool sprint;        // SHIFT key for running
+    bool respawn;       // R key for respawn
+    bool topDownMode;   // M key for top-down camera mode
 };
 
 // Estado global
@@ -37,6 +40,9 @@ void updateInputState(GLFWwindow* window);
 bool isKeyPressed(InputKey key);
 void getMovementVector(float out[2], float cameraAngleDeg);
 bool shouldJump();
+bool shouldSprint();
+bool shouldRespawn();
+bool shouldToggleTopDown();
 void cleanupInputManager();
 
 #ifdef __cplusplus

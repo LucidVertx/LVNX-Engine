@@ -26,11 +26,15 @@ struct Camera {
     float aspectRatio;
     float nearPlane;
     float farPlane;
+    
+    // Smooth following variables
+    float targetY;       // Target Y position for smooth following
+    float smoothSpeed;   // Speed for camera interpolation
 };
 
 // Camera functions (matching Java Cam class)
 void initCamera(struct Camera* camera, float angleDeg);
-void updateCamera(struct Camera* camera, float* playerPos);
+void updateCamera(struct Camera* camera, float* playerPos, float deltaTime);
 mat4* getViewMatrix(struct Camera* camera);
 mat4* getProjectionMatrix(struct Camera* camera, float aspect);
 

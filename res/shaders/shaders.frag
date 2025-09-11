@@ -13,15 +13,15 @@ uniform sampler2D textureSampler;
 // =============================
 uniform vec3 fogColor;         // Color de la niebla
 
-// Orbe principal
+// Orbe principal - tonalidad TERRORÍFICA
 uniform vec3 orb1Pos = vec3(0.5, 1.0, 0.0);          // Posición del orbe 1
-uniform vec3 orb1Color = vec3(1.0, 0.95, 0.8);        // Color del orbe 1
-uniform float orb1Radius = 90.0;      // Radio del orbe 1
+uniform vec3 orb1Color = vec3(0.3, 0.6, 0.2);         // Verde enfermizo siniestro
+uniform float orb1Radius = 60.0;      // Radio reducido - más oscuridad
 
-// Orbe secundario
+// Orbe secundario - luz TERRORÍFICA complementaria  
 uniform vec3 orb2Pos = vec3(250, 2, 0);          // Posición del orbe 2
-uniform vec3 orb2Color = vec3(0.8, 0.9, 1.0);        // Color del orbe 2
-uniform float orb2Radius = 75.0;      // Radio del orbe 2
+uniform vec3 orb2Color = vec3(0.2, 0.3, 0.7);         // Azul frío y siniestro
+uniform float orb2Radius = 45.0;      // Radio reducido - más oscuridad
 
 // Halo del jugador
 uniform vec3 playerPos;        // Posición del jugador
@@ -42,29 +42,39 @@ uniform float noiseStrength; // 0.0 a 1.0
 // Funciones de iluminación
 // =============================
 vec3 calcAmbient(vec3 texColor) {
-    return 0.25 * texColor;
+    return 0.08 * texColor; // MUCHO más oscuro - ambiente terrorífico
 }
 
 vec3 calcOrbLight(vec3 fragPos) {
     float dist1 = length(fragPos - orb1Pos);
-    float factor1 = clamp(0.6 - (dist1 / orb1Radius), 0.0, 0.6);
-    vec3 light1 = orb1Color * factor1;
+    float factor1 = clamp(0.4 - (dist1 / orb1Radius), 0.0, 0.4); // Menos iluminación
+    vec3 light1 = orb1Color * factor1 * 1.5; // Más intenso pero localizado
+    
     float dist2 = length(fragPos - orb2Pos);
-    float factor2 = clamp(0.6 - (dist2 / orb2Radius), 0.0, 0.6);
-    vec3 light2 = orb2Color * factor2;
+    float factor2 = clamp(0.4 - (dist2 / orb2Radius), 0.0, 0.4); // Menos iluminación  
+    vec3 light2 = orb2Color * factor2 * 1.5; // Más intenso pero localizado
+    
     return light1 + light2;
 }
 
 vec3 calcPlayerHalo(vec3 fragPos) {
     float dist = length(fragPos - playerPos);
     float factor = clamp(1.0 - (dist / playerGlowRadius), 0.0, 1.0);
-    return vec3(1.0, 0.2, 0.2) * factor * 0.54;
+    return vec3(0.4, 0.5, 0.8) * factor * 0.3; // Halo frío y tenue - terrorífico
 }
 
 vec3 retroTone(vec3 color) {
-    color.r *= 0.7;
-    color.g *= 0.9;
-    color.b *= 0.7;
+    // TONALIDAD TERRORÍFICA RETRO - frío y siniestro
+    color.r *= 0.6;  // Rojo reducido drásticamente 
+    color.g *= 0.8;  // Verde ligeramente reducido
+    color.b *= 1.4;  // MÁS azul para frialdad terrorífica
+    
+    // Tinte FRÍO y siniestro
+    color += vec3(0.01, 0.02, 0.08) * (color.r + color.g + color.b) / 3.0;
+    
+    // Contraste más dramático
+    color = pow(color, vec3(1.3)); // Gamma más alto = más contraste
+    
     return color;
 }
 
@@ -74,30 +84,38 @@ float applyScanlines(float y) {
     return mix(1.0, 0.7, scanlineStrength * (0.5 + 0.5 * scan));
 }
 
-// Efecto esquinas redondeadas (vignette tipo CRT)
+// Efecto esquinas redondeadas (vignette TERRORÍFICO)
 float applyVignette(vec2 uv) {
     float dist = distance(uv, vec2(0.5, 0.5));
-    float vign = smoothstep(0.7, 0.95, dist);
-    return mix(1.0, 1.0 - vignetteStrength * vign, vignetteStrength);
+    float vign = smoothstep(0.4, 0.9, dist); // Vignette más agresivo
+    return mix(1.0, 1.0 - vignetteStrength * vign * 1.5, vignetteStrength);
 }
 
-// Efecto parpadeo/flicker
+// Efecto parpadeo/flicker TERRORÍFICO
 float applyFlicker(vec2 uv) {
-    float flicker = 0.95 + 0.05 * sin(time * 8.0 + uv.x * 20.0);
-    return mix(1.0, flicker, flickerStrength);
+    float flicker = 0.85 + 0.15 * sin(time * 12.0 + uv.x * 30.0 + uv.y * 25.0);
+    float randomFlicker = 0.7 + 0.3 * fract(sin(time * 3.7) * 43758.5453);
+    return mix(1.0, flicker * randomFlicker, flickerStrength * 1.8);
 }
 
-// Efecto ruido/grano
+// Efecto ruido/grano INTENSO TERRORÍFICO
 float applyNoise(vec2 uv) {
     float n = fract(sin(dot(uv * time, vec2(12.9898,78.233))) * 43758.5453);
-    return mix(1.0, 0.7 + 0.3 * n, noiseStrength);
+    float n2 = fract(sin(dot(uv.yx * time * 1.3, vec2(38.1234,67.891))) * 23421.631);
+    float combinedNoise = (n + n2) * 0.5;
+    return mix(1.0, 0.5 + 0.5 * combinedNoise, noiseStrength * 1.5);
 }
 
-// Efecto oscurecimiento extra en bordes (terror)
+// Efecto oscurecimiento EXTREMO - HORROR RETRO
 float applyHorrorVignette(vec2 uv) {
     float dist = distance(uv, vec2(0.5, 0.5));
-    float vign = smoothstep(0.5, 0.9, dist);
-    return 1.0 - 0.5 * vign;
+    float vign = smoothstep(0.3, 0.8, dist); // Más agresivo
+    
+    // Oscurecimiento asimérico para más terror
+    float asymmetric = sin(uv.x * 3.14159) * cos(uv.y * 3.14159) * 0.1;
+    vign += asymmetric;
+    
+    return 1.0 - 0.7 * vign; // MÁS oscurecimiento
 }
 
 void main()
@@ -111,9 +129,9 @@ void main()
     color += calcOrbLight(FragPos);
     color += calcPlayerHalo(FragPos);
 
-    // Niebla atmosférica arreglada - distancia global del jugador
+    // NIEBLA TERRORÍFICA - más densa y siniestra
     float playerDist = length(FragPos - playerPos);
-    float globalFogFactor = clamp(playerDist / 25.0, 0.0, 0.8); // Niebla suave hasta 25 unidades
+    float globalFogFactor = clamp(playerDist / 15.0, 0.0, 0.95); // Niebla MÁS densa - 15 unidades
     
     // Niebla de orbes (áreas iluminadas)
     float distOrb1 = length(FragPos - orb1Pos);

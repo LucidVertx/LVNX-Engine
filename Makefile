@@ -1,7 +1,7 @@
 CXX ?= g++
 CXXFLAGS = -Wall -Wextra -std=c++11
 BIN_DIR = ./bin
-SOURCES = engine/main.cpp engine/input/*.cpp engine/core/*.cpp engine/core/entities/camera/*.cpp engine/core/statics/*.cpp engine/core/entities/cube/*.cpp engine/core/visuals/*.cpp lib/src/glad.cpp
+SOURCES = engine/main.cpp engine/input/*.cpp engine/core/*.cpp engine/core/entities/camera/*.cpp engine/core/statics/*.cpp engine/core/entities/cube/*.cpp engine/core/visuals/*.cpp engine/core/systems/*.cpp lib/src/glad.cpp
 INCLUDES = -Ilib -Iengine
 LIBS = -ldl -lglfw -lm
 

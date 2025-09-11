@@ -7,6 +7,9 @@
 #include "statics/Ground.h"
 #include "entities/cube/Cube.h"
 #include "visuals/SHA.h"
+#include "systems/DayNightCycle.h"
+#include "systems/ScreenShake.h"
+#include "systems/ParticleSystem.h"
 #include "../input/InputManager.h"
 
 #include <cstdio>
@@ -26,6 +29,9 @@ struct Window window;  // Define the actual window variable
 struct Camera camera;
 struct Ground ground;
 struct Cube cube;
+struct DayNightCycle dayNightCycle;
+struct ScreenShake screenShake;
+struct ParticleSystem particleSystem;
 unsigned int shaderProgram;
 
 // Current window dimensions
@@ -138,7 +144,10 @@ void init() {
     // Init game objects
     initCamera(&camera, 45.0f);
     initGround(&ground);
-    cube.initGL(); // Initialize OpenGL resources for cube
+    cube.initGL();
+    initDayNightCycle(&dayNightCycle);
+    initScreenShake(&screenShake);
+    initParticleSystem(&particleSystem); // Initialize OpenGL resources for cube
 
     // Init InputManager
     initInputManager(window.self);
@@ -183,7 +192,16 @@ void loop() {
         cube.update(deltaTime);
 
         // Update camera
-        updateCamera(&camera, cube.getPosition());
+        updateCamera(&camera, cube.getPosition(), deltaTime, &screenShake);
+        
+        // Update day/night cycle
+        updateDayNightCycle(&dayNightCycle, deltaTime);
+        
+        // Update screen shake
+        updateScreenShake(&screenShake, deltaTime);
+        
+        // Update particle system
+        updateParticleSystem(&particleSystem, deltaTime);
 
         // Clear screen
         glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
@@ -200,7 +218,12 @@ void loop() {
         setShaderMat4(shaderProgram, "view", *view);
         setShaderMat4(shaderProgram, "projection", *projection);
         
-        setShaderVec3(shaderProgram, "fogColor", (vec3){0.1f, 0.1f, 0.15f});
+        // Get dynamic colors from day/night cycle
+        vec3 currentFogColor, currentSkyColor;
+        getAtmosphereColors(&dayNightCycle, currentSkyColor, currentFogColor);
+        float lightFactor = getAmbientLightFactor(&dayNightCycle);
+        
+        setShaderVec3(shaderProgram, "fogColor", currentFogColor);
         setShaderVec3(shaderProgram, "playerPos", cube.getPosition());
         setShaderFloat(shaderProgram, "playerGlowRadius", 15.0f);
         setShaderFloat(shaderProgram, "time", currentFrame);
@@ -208,8 +231,9 @@ void loop() {
         setShaderFloat(shaderProgram, "screenResolutionY", (float)currentWindowHeight);
         setShaderFloat(shaderProgram, "scanlineStrength", 0.3f);
         setShaderFloat(shaderProgram, "vignetteStrength", 0.4f);
-        setShaderFloat(shaderProgram, "flickerStrength", 0.1f);
-        setShaderFloat(shaderProgram, "noiseStrength", 0.05f);
+        setShaderFloat(shaderProgram, "flickerStrength", dayNightCycle.isNight ? 0.15f : 0.1f);
+        setShaderFloat(shaderProgram, "noiseStrength", dayNightCycle.isNight ? 0.08f : 0.05f);
+        setShaderFloat(shaderProgram, "ambientFactor", lightFactor);
 
         // Render
         renderGround(&ground, shaderProgram, *view, *projection);
@@ -221,6 +245,9 @@ void loop() {
         setShaderMat4(shaderProgram, "model", cubeModel);
         
         cube.render();
+        
+        // Render particle system (after main geometry)
+        renderParticleSystem(&particleSystem, *view, *projection);
 
         glfwSwapBuffers(window.self);
         glfwPollEvents();
