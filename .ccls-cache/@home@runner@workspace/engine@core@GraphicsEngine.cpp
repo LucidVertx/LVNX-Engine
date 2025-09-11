@@ -64,32 +64,42 @@ void init() {
     glfwSetErrorCallback(errorCallback);
 
     glfwDefaultWindowHints();
-    glfwWindowHint(GLFW_CONTEXT_VERSION_MAJOR, 3);
-    glfwWindowHint(GLFW_CONTEXT_VERSION_MINOR, 3);
-    glfwWindowHint(GLFW_VISIBLE, GLFW_TRUE);
-    glfwWindowHint(GLFW_DOUBLEBUFFER, GLFW_TRUE);
-    glfwWindowHint(GLFW_OPENGL_PROFILE, GLFW_OPENGL_CORE_PROFILE);
-
-    window.self = glfwCreateWindow(currentWindowWidth, currentWindowHeight, "LVNX Engine", NULL, NULL);
-    if (!window.self) {
-        printf("[GE] Failed to create GLFW window with OpenGL 3.3. Trying fallback...\n");
+    bool created = false;
+    auto tryCreate = [&](int api, int major, int minor, const char* label) {
         glfwDefaultWindowHints();
-        glfwWindowHint(GLFW_CONTEXT_VERSION_MAJOR, 2);
-        glfwWindowHint(GLFW_CONTEXT_VERSION_MINOR, 1);
+        glfwWindowHint(GLFW_CLIENT_API, GLFW_OPENGL_API);
+        glfwWindowHint(GLFW_CONTEXT_CREATION_API, api);
+        glfwWindowHint(GLFW_OPENGL_PROFILE, GLFW_OPENGL_ANY_PROFILE);
+        glfwWindowHint(GLFW_CONTEXT_VERSION_MAJOR, major);
+        glfwWindowHint(GLFW_CONTEXT_VERSION_MINOR, minor);
+        glfwWindowHint(GLFW_VISIBLE, GLFW_FALSE); // headless safe
+        glfwWindowHint(GLFW_DOUBLEBUFFER, GLFW_TRUE);
         window.self = glfwCreateWindow(currentWindowWidth, currentWindowHeight, "LVNX Engine", NULL, NULL);
-        if (!window.self) {
-            printf("[GE] Failed to create window even with fallback\n");
-            glfwTerminate();
-            exit(1);
-        } else {
-            printf("[GE] Successfully created window with OpenGL 2.1 fallback\n");
+        if (window.self) {
+            printf("[GE] Created window with %s %d.%d\n", label, major, minor);
+            return true;
         }
-    } else {
-        printf("[GE] Successfully created window with OpenGL 3.3\n");
+        printf("[GE] Failed to create %s %d.%d\n", label, major, minor);
+        return false;
+    };
+
+    if (!(created = tryCreate(GLFW_EGL_CONTEXT_API, 3, 3, "EGL OpenGL")) &&
+        !(created = tryCreate(GLFW_OSMESA_CONTEXT_API, 3, 3, "OSMesa OpenGL"))) {
+        printf("[GE] Failed to create OpenGL 3.3 context (EGL/OSMesa).\n");
+        printf("[GE] This engine requires OpenGL 3.3+ for modern features.\n");
+        glfwTerminate();
+        exit(1);
     }
 
     glfwMakeContextCurrent(window.self);
     glfwSwapInterval(1); // VSync
+
+    // Defensive checks to prevent segfaults
+    if (!glfwGetCurrentContext()) {
+        printf("[GE] No current context after make current\n");
+        terminateWindow();
+        exit(1);
+    }
 
     if (!gladLoadGLLoader((GLADloadproc)glfwGetProcAddress)) {
         printf("[GE] Failed to initialize GLAD\n");
@@ -97,8 +107,26 @@ void init() {
         exit(1);
     }
 
+    if (!GLAD_GL_VERSION_1_1 || glad_glGetString == nullptr) {
+        printf("[GE] glGetString unavailable; driver/context broken\n");
+        terminateWindow();
+        exit(1);
+    }
+
+    // Verify OpenGL 3.3+ is available for modern features
+    if (!GLAD_GL_VERSION_3_3) {
+        printf("[GE] OpenGL 3.3+ required but not available\n");
+        printf("[GE] This engine uses VAOs, modern shaders, and other 3.3+ features\n");
+        terminateWindow();
+        exit(1);
+    }
+
     const GLubyte* version = glGetString(GL_VERSION);
+    const GLubyte* vendor = glGetString(GL_VENDOR);
+    const GLubyte* renderer = glGetString(GL_RENDERER);
     printf("OpenGL Version      : %s\n", version ? (char*)version : "Unknown");
+    printf("OpenGL Vendor       : %s\n", vendor ? (char*)vendor : "Unknown");
+    printf("OpenGL Renderer     : %s\n", renderer ? (char*)renderer : "Unknown");
 
     glEnable(GL_DEPTH_TEST);
 
@@ -110,7 +138,7 @@ void init() {
     // Init game objects
     initCamera(&camera, 45.0f);
     initGround(&ground);
-    // Initialize cube properly - constructor will be called automatically
+    cube.initGL(); // Initialize OpenGL resources for cube
 
     // Init InputManager
     initInputManager(window.self);

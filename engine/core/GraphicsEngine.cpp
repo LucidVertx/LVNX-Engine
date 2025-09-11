@@ -138,7 +138,7 @@ void init() {
     // Init game objects
     initCamera(&camera, 45.0f);
     initGround(&ground);
-    // Initialize cube properly - constructor will be called automatically
+    cube.initGL(); // Initialize OpenGL resources for cube
 
     // Init InputManager
     initInputManager(window.self);

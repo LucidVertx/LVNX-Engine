@@ -25,7 +25,12 @@ static unsigned int indices[] = {
     0, 1, 5, 5, 4, 0
 };
 
-Cube::Cube() : position{0.0f, 0.0f, 0.0f} {
+Cube::Cube() : position{0.0f, 0.0f, 0.0f}, VAO(0), VBO(0), EBO(0) {
+    // Do NOT make OpenGL calls in constructor - called during static initialization
+    // OpenGL calls moved to initGL() method
+}
+
+void Cube::initGL() {
     glGenVertexArrays(1, &VAO);
     glGenBuffers(1, &VBO);
     glGenBuffers(1, &EBO);

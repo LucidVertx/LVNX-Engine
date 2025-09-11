@@ -12,7 +12,8 @@ public:
 
     Cube();
     ~Cube();
-
+    
+    void initGL(); // Initialize OpenGL resources - call after context is ready
     void render();
     void initOnGround(Ground* ground);
 
