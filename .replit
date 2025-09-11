@@ -21,13 +21,17 @@ args = "LVNX Engine VNC"
 name = "LVNX Engine VNC"
 author = "agent"
 
+[workflows.workflow.metadata]
+outputType = "vnc"
+
 [[workflows.workflow.tasks]]
 task = "shell.exec"
 args = "make compile && LIBGL_ALWAYS_SOFTWARE=1 MESA_LOADER_DRIVER_OVERRIDE=llvmpipe GALLIUM_DRIVER=llvmpipe ./bin/main"
 
-[workflows.workflow.metadata]
-outputType = "vnc"
-
 [[ports]]
 localPort = 6000
 externalPort = 6000
+
+[[ports]]
+localPort = 37899
+externalPort = 80
