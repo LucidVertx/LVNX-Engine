@@ -50,16 +50,17 @@ void updateCamera(struct Camera* camera, float* playerPos, float deltaTime) {
     
     float x = playerPos[0] + camera->camDistance * cosf(rad);
     float z = playerPos[2] + camera->camDistance * sinf(rad);
-    float y = camera->currentHeight;
+    // ARREGLADO: Cámara estable - no sigue saltos
+    float y = camera->currentHeight + 2.0f; // Altura fija relativa al nivel del suelo
     
     // Set camera position (no screen shake anymore)
     camera->position[0] = x;
     camera->position[1] = y;
     camera->position[2] = z;
     
-    // ARREGLADO: Menos seguimiento Y para evitar estiramiento al saltar
-    float desiredTargetY = playerPos[1] + 0.5f; // Offset más bajo
-    camera->targetY += (desiredTargetY - camera->targetY) * (camera->smoothSpeed * 0.3f) * deltaTime; // MÁS LENTO
+    // Target también sigue al jugador en Y más directamente  
+    float desiredTargetY = playerPos[1]; // Seguimiento directo sin offset
+    camera->targetY += (desiredTargetY - camera->targetY) * camera->smoothSpeed * deltaTime; // Más rápido
     
     // Target follows player smoothly
     camera->target[0] = playerPos[0];
