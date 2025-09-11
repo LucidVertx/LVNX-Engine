@@ -59,10 +59,6 @@ static void framebufferSizeCallback(GLFWwindow* window_ptr, int width, int heigh
 static void _keysCallback(GLFWwindow* win, int key, int, int action, int)
 {
     if (key == GLFW_KEY_ESCAPE && action == GLFW_PRESS) glfwSetWindowShouldClose(win, true);
-    if (key == GLFW_KEY_R && action == GLFW_PRESS){ glClearColor(1.0f, 0.0f, 0.0f, 0.0f); }
-    if (key == GLFW_KEY_G && action == GLFW_PRESS){ glClearColor(0.0f, 1.0f, 0.0f, 0.0f); }
-    if (key == GLFW_KEY_B && action == GLFW_PRESS){ glClearColor(0.0f, 0.0f, 1.0f, 0.0f); }
-    if (key == GLFW_KEY_SPACE && action == GLFW_PRESS){ glClearColor(0.0f, 0.0f, 0.0f, 0.0f); }
     
     // Toggle fullscreen with F11
     if (key == GLFW_KEY_F11 && action == GLFW_PRESS) {
