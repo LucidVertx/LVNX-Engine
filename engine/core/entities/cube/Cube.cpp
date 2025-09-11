@@ -3,14 +3,6 @@
 #include <GLFW/glfw3.h>
 #include <cmath>
 
-// Systems includes
-#include "../../systems/ParticleSystem.h"
-#include "../../systems/ScreenShake.h"
-
-// Global system pointers for triggering effects
-extern struct ParticleSystem particleSystem;
-extern struct ScreenShake screenShake;
-
 // ARREGLADO: Cubo más pequeño para evitar estiramiento (era -2.0 a 2.0, ahora -0.8 a 0.8)
 static float vertices[] = {
     -0.5f, -1.0f, -0.5f, 0.0f, 0.0f,
@@ -38,8 +30,6 @@ Cube::Cube() : VAO(0), VBO(0), EBO(0) {
     position[0] = 0.0f;  // X
     position[1] = 2.0f;  // Y - sobre el piso
     position[2] = 0.0f;  // Z
-    // Do NOT make OpenGL calls in constructor - called during static initialization
-    // OpenGL calls moved to initGL() method
 }
 
 void Cube::initGL() {
@@ -106,7 +96,6 @@ void Cube::update(float deltaTime) {
         footstepTimer += deltaTime;
         float stepInterval = shouldSprint() ? 0.2f : 0.4f; // Faster steps when running
         if (footstepTimer > stepInterval) {
-            spawnFootstepParticles(&particleSystem, position);
             footstepTimer = 0.0f;
         }
     }
@@ -125,8 +114,6 @@ void Cube::update(float deltaTime) {
     if (jumpJustPressed && isGrounded) {
         verticalVelocity = JUMP_FORCE;
         isGrounded = false;
-        spawnJumpParticles(&particleSystem, position); // Jump particles
-        triggerJumpShake(&screenShake); // Trigger jump screen shake
     }
     
     // Aplicar gravedad
@@ -138,8 +125,6 @@ void Cube::update(float deltaTime) {
         position[1] = GROUND_LEVEL;
         if (verticalVelocity < 0.0f) {
             if (!isGrounded && verticalVelocity < -8.0f) { // Landing particles for significant falls
-                spawnLandingParticles(&particleSystem, position); // Landing particles
-                triggerLandingShake(&screenShake); // Trigger landing screen shake
             }
             verticalVelocity = 0.0f;
             isGrounded = true;

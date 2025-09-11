@@ -3,7 +3,6 @@
 #include <cmath>
 #include <cstdio>
 #include "../../../input/InputManager.h"
-#include "../../systems/ScreenShake.h"
 
 void initCamera(struct Camera* camera, float angleDeg) {
     // Initialize like Java constructor: new Cam(45f)
@@ -54,7 +53,6 @@ void updateCamera(struct Camera* camera, float* playerPos, float deltaTime) {
     // ARREGLADO: Cámara estable - no sigue saltos
     float y = camera->currentHeight + 2.0f; // Altura fija relativa al nivel del suelo
     
-    // Set camera position (no screen shake anymore)
     camera->position[0] = x;
     camera->position[1] = y;
     camera->position[2] = z;
@@ -63,12 +61,7 @@ void updateCamera(struct Camera* camera, float* playerPos, float deltaTime) {
     float desiredTargetY = 2.0f; // Altura fija del suelo donde está parado el jugador
     camera->targetY += (desiredTargetY - camera->targetY) * (camera->smoothSpeed * 0.5f) * deltaTime;
     
-    // Target follows player smoothly
-    camera->target[0] = playerPos[0];
-    camera->target[1] = camera->targetY;
-    camera->target[2] = playerPos[2];
-    
-    // Create view matrix (like Java lookAt)
+    // Create view matrix with screen shake applied (like Java lookAt)
     glm_lookat(camera->position, camera->target, camera->up, camera->viewMatrix);
 }
 

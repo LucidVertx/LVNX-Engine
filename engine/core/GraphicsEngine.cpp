@@ -8,8 +8,6 @@
 #include "entities/cube/Cube.h"
 #include "visuals/SHA.h"
 #include "systems/DayNightCycle.h"
-#include "systems/ParticleSystem.h"
-#include "systems/ScreenShake.h"
 #include "../input/InputManager.h"
 
 #include <cstdio>
@@ -30,8 +28,6 @@ struct Camera camera;
 struct Ground ground;
 struct Cube cube;
 struct DayNightCycle dayNightCycle;
-struct ParticleSystem particleSystem;
-struct ScreenShake screenShake;
 unsigned int shaderProgram;
 
 // Current window dimensions
@@ -138,8 +134,6 @@ void init() {
     initGround(&ground);
     cube.initGL();
     initDayNightCycle(&dayNightCycle);
-    initParticleSystem(&particleSystem);
-    initScreenShake(&screenShake); // Initialize screen shake system
 
     // Init InputManager
     initInputManager(window.self);
@@ -200,17 +194,11 @@ void loop() {
         // Update cube/player
         cube.update(deltaTime);
 
-        // Update screen shake system FIRST (before camera)
-        updateScreenShake(&screenShake, deltaTime);
-
         // Update camera (will use current frame's shake)
         updateCamera(&camera, cube.getPosition(), deltaTime);
         
         // Update day/night cycle
         updateDayNightCycle(&dayNightCycle, deltaTime);
-        
-        // Update particle system
-        updateParticleSystem(&particleSystem, deltaTime);
 
         // Dynamic background color based on day/night cycle
         if (dayNightCycle.isNight) {
@@ -263,9 +251,6 @@ void loop() {
         setShaderMat4(shaderProgram, "model", cubeModel);
         
         cube.render();
-        
-        // Render particle system (after main geometry)
-        renderParticleSystem(&particleSystem, *view, *projection);
 
         glfwSwapBuffers(window.self);
         glfwPollEvents();

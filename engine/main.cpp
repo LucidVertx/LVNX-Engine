@@ -18,7 +18,7 @@ void clearScreen() {
     }
     printf("Debugging SYS:\n\n");
     printf("Game                : LucasWorld\n");
-    printf("Game Version        : 0.10.26 DEV\n");
+    printf("Game Version        : 0.10.31 DEV\n");
     printf("----------------------------------\n");
 }
 
