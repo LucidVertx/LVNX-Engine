@@ -25,6 +25,9 @@ struct InputState {
     bool moveBackward;  // S key
     bool moveRight;     // D key
     bool jump;          // SPACE key
+    
+    // Constructor to initialize all values
+    InputState() : moveForward(false), moveLeft(false), moveBackward(false), moveRight(false), jump(false) {}
 };
 
 // Global input state
@@ -35,7 +38,7 @@ void initInputManager(GLFWwindow* window);
 void keyCallback(GLFWwindow* window, int key, int scancode, int action, int mods);
 void updateInputState(GLFWwindow* window);
 bool isKeyPressed(InputKey key);
-vec2 getMovementVector(); // Returns normalized movement vector for isometric movement
+void getMovementVector(vec2 out); // Returns normalized movement vector for isometric movement
 bool shouldJump();
 void cleanupInputManager();
 

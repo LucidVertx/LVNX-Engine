@@ -1,10 +1,14 @@
 #include "InputManager.h"
 #include <cstdio>
+#include <cstring>
 
 // Global input state
-struct InputState g_inputState = {0};
+struct InputState g_inputState;
 
 void initInputManager(GLFWwindow* window) {
+    // Initialize input state to all false
+    memset(&g_inputState, 0, sizeof(g_inputState));
+    
     // Set up GLFW callbacks for input
     glfwSetKeyCallback(window, keyCallback);
     printf("[InputManager] Initialized input system - WASD movement, SPACE jump, ESC exit\n");
@@ -85,31 +89,30 @@ bool isKeyPressed(InputKey key) {
     }
 }
 
-vec2 getMovementVector() {
-    vec2 movement = {0.0f, 0.0f};
+void getMovementVector(vec2 out) {
+    out[0] = 0.0f;
+    out[1] = 0.0f;
     
     // Calculate movement vector for isometric style (like Project Zomboid)
     if (g_inputState.moveForward) {
-        movement[1] -= 1.0f; // Move up in world space (forward)
+        out[1] -= 1.0f; // Move up in world space (forward)
     }
     if (g_inputState.moveBackward) {
-        movement[1] += 1.0f; // Move down in world space (backward)
+        out[1] += 1.0f; // Move down in world space (backward)
     }
     if (g_inputState.moveLeft) {
-        movement[0] -= 1.0f; // Move left in world space
+        out[0] -= 1.0f; // Move left in world space
     }
     if (g_inputState.moveRight) {
-        movement[0] += 1.0f; // Move right in world space
+        out[0] += 1.0f; // Move right in world space
     }
     
     // Normalize diagonal movement for consistent speed
-    float length = sqrt(movement[0] * movement[0] + movement[1] * movement[1]);
+    float length = sqrt(out[0] * out[0] + out[1] * out[1]);
     if (length > 0.0f) {
-        movement[0] /= length;
-        movement[1] /= length;
+        out[0] /= length;
+        out[1] /= length;
     }
-    
-    return movement;
 }
 
 bool shouldJump() {

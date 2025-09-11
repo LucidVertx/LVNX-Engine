@@ -26,6 +26,33 @@ struct Ground ground;
 struct Cube cube;
 unsigned int shaderProgram;
 
+// Current window dimensions
+int currentWindowWidth = 1280;
+int currentWindowHeight = 720;
+
+// FPS tracking
+static float frameCount = 0;
+static float lastFPSUpdate = 0;
+static int currentFPS = 0;
+
+// Viewport and camera update when window resizes
+static void framebufferSizeCallback(GLFWwindow* window_ptr, int width, int height) {
+    (void)window_ptr;  // Unused parameter
+    
+    // Update viewport
+    glViewport(0, 0, width, height);
+    
+    // Update window dimensions
+    currentWindowWidth = width;
+    currentWindowHeight = height;
+    
+    // Update camera aspect ratio
+    camera.aspectRatio = (float)width / (float)height;
+    updateCameraView(&camera);
+    
+    printf("[Viewport] Updated to %dx%d (aspect: %.2f)\n", width, height, camera.aspectRatio);
+}
+
 static void _keysCallback(GLFWwindow* win, int key, int, int action, int)
 {
     if (key == GLFW_KEY_ESCAPE && action == GLFW_PRESS) glfwSetWindowShouldClose(win, true);
@@ -33,6 +60,24 @@ static void _keysCallback(GLFWwindow* win, int key, int, int action, int)
     if (key == GLFW_KEY_G && action == GLFW_PRESS){ glClearColor(0.0f, 1.0f, 0.0f, 0.0f); }
     if (key == GLFW_KEY_B && action == GLFW_PRESS){ glClearColor(0.0f, 0.0f, 1.0f, 0.0f); }
     if (key == GLFW_KEY_SPACE && action == GLFW_PRESS){ glClearColor(0.0f, 0.0f, 0.0f, 0.0f); }
+    
+    // Toggle fullscreen with F11
+    if (key == GLFW_KEY_F11 && action == GLFW_PRESS) {
+        static bool isFullscreen = false;
+        if (!isFullscreen) {
+            // Go fullscreen
+            GLFWmonitor* monitor = glfwGetPrimaryMonitor();
+            const GLFWvidmode* mode = glfwGetVideoMode(monitor);
+            glfwSetWindowMonitor(win, monitor, 0, 0, mode->width, mode->height, mode->refreshRate);
+            printf("[Window] Switched to fullscreen: %dx%d@%dHz\n", mode->width, mode->height, mode->refreshRate);
+            isFullscreen = true;
+        } else {
+            // Go windowed
+            glfwSetWindowMonitor(win, nullptr, 100, 100, 1280, 720, GLFW_DONT_CARE);
+            printf("[Window] Switched to windowed mode: 1280x720\n");
+            isFullscreen = false;
+        }
+    }
 }
 
 void printSystemInfo() {
@@ -127,7 +172,13 @@ void init() {
     }
 
     glEnable(GL_DEPTH_TEST);
+    
+    // Set up callbacks
     glfwSetKeyCallback(window.self, _keysCallback);
+    glfwSetFramebufferSizeCallback(window.self, framebufferSizeCallback);
+    
+    // Set initial viewport
+    glViewport(0, 0, currentWindowWidth, currentWindowHeight);
     
     printSystemInfo();
     printf("GE Initialized...\n");
@@ -153,6 +204,7 @@ void loop() {
     glClearColor(0.1f, 0.1f, 0.15f, 1.0f);
     
     float lastFrame = glfwGetTime(); // Initialize to current time
+    lastFPSUpdate = lastFrame;
     
     while (!glfwWindowShouldClose(window.self)) {
         // Calculate delta time
@@ -162,6 +214,19 @@ void loop() {
         
         // Clamp deltaTime to prevent large jumps
         if (deltaTime > 0.033f) deltaTime = 0.033f; // Max ~30 FPS
+        
+        // Update FPS counter
+        frameCount++;
+        if (currentFrame - lastFPSUpdate >= 1.0f) { // Update every second
+            currentFPS = (int)(frameCount / (currentFrame - lastFPSUpdate));
+            frameCount = 0;
+            lastFPSUpdate = currentFrame;
+            
+            // Update window title with FPS
+            char title[256];
+            snprintf(title, sizeof(title), "LVNX Engine - FPS %d", currentFPS);
+            glfwSetWindowTitle(window.self, title);
+        }
         
         // Handle input
         handleCubeInput(&cube, window.self);
@@ -185,8 +250,8 @@ void loop() {
         setShaderVec3(shaderProgram, "playerPos", *getCubePosition(&cube));
         setShaderFloat(shaderProgram, "playerGlowRadius", 15.0f);
         setShaderFloat(shaderProgram, "time", currentFrame);
-        setShaderFloat(shaderProgram, "screenResolutionX", 1280.0f);
-        setShaderFloat(shaderProgram, "screenResolutionY", 720.0f);
+        setShaderFloat(shaderProgram, "screenResolutionX", (float)currentWindowWidth);
+        setShaderFloat(shaderProgram, "screenResolutionY", (float)currentWindowHeight);
         setShaderFloat(shaderProgram, "scanlineStrength", 0.3f);
         setShaderFloat(shaderProgram, "vignetteStrength", 0.4f);
         setShaderFloat(shaderProgram, "flickerStrength", 0.1f);
