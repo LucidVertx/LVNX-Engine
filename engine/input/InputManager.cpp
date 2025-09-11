@@ -66,10 +66,10 @@ void getMovementVector(vec2 out) {
     out[0] = 0.0f;
     out[1] = 0.0f;
 
-    if (g_inputState.moveForward)  out[1] -= 1.0f;
-    if (g_inputState.moveBackward) out[1] += 1.0f;
-    if (g_inputState.moveLeft)     out[0] -= 1.0f;
-    if (g_inputState.moveRight)    out[0] += 1.0f;
+    if (g_inputState.moveForward)  out[1] += 1.0f;  // W = adelante (+Z)
+    if (g_inputState.moveBackward) out[1] -= 1.0f;  // S = atrás (-Z)
+    if (g_inputState.moveLeft)     out[0] -= 1.0f;  // A = izquierda (-X)
+    if (g_inputState.moveRight)    out[0] += 1.0f;  // D = derecha (+X)
 
     float length = sqrt(out[0] * out[0] + out[1] * out[1]);
     if (length > 0.0f) {
