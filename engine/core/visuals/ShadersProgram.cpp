@@ -93,7 +93,7 @@ void setShaderMat4(unsigned int program, const char* name, mat4 matrix) {
     glUniformMatrix4fv(glGetUniformLocation(program, name), 1, GL_FALSE, &matrix[0][0]);
 }
 
-void setShaderVec3(unsigned int program, const char* name, vec3 vector) {
+void setShaderVec3(unsigned int program, const char* name, float* vector) {
     glUseProgram(program);
     glUniform3fv(glGetUniformLocation(program, name), 1, vector);
 }

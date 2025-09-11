@@ -25,7 +25,11 @@ static unsigned int indices[] = {
     0, 1, 5, 5, 4, 0
 };
 
-Cube::Cube() : position{0.0f, 0.0f, 0.0f}, VAO(0), VBO(0), EBO(0) {
+Cube::Cube() : VAO(0), VBO(0), EBO(0) {
+    // Inicializar posición del jugador
+    position[0] = 0.0f;  // X
+    position[1] = 0.0f;  // Y
+    position[2] = 0.0f;  // Z
     // Do NOT make OpenGL calls in constructor - called during static initialization
     // OpenGL calls moved to initGL() method
 }
@@ -63,34 +67,57 @@ void Cube::render() {
 }
 
 void Cube::update(float deltaTime) {
-    // velocidad de movimiento
-    float speed = 5.0f;
-
-    // vector de movimiento 2D
-    vec2 moveVec;
-    getMovementVector(moveVec);
-
-    // mover en X y Z (horizontal)
-    position[0] += moveVec[0] * speed * deltaTime; // X
-    position[2] += moveVec[1] * speed * deltaTime; // Z
-
-    // salto simple
-    static bool isJumping = false;
-    static float verticalSpeed = 0.0f;
-
-    if (shouldJump() && !isJumping) {
-        verticalSpeed = 5.0f; // impulso de salto
-        isJumping = true;
+    // Parámetros de movimiento mejorados
+    const float WALK_SPEED = 6.0f;
+    // const float RUN_SPEED = 10.0f;  // Reservado para futura funcionalidad
+    const float JUMP_FORCE = 12.0f;
+    const float GRAVITY = 25.0f;
+    const float GROUND_LEVEL = 0.0f;
+    const float AIR_CONTROL = 0.3f;  // Control en el aire reducido
+    
+    // Variables estáticas para física
+    static bool isGrounded = true;
+    static float verticalVelocity = 0.0f;
+    static bool wasJumpPressed = false;
+    
+    // Vector de movimiento horizontal relativo a la cámara (45° isométrico)
+    float moveVec[2];
+    getMovementVector(moveVec, 45.0f);  // Ángulo isométrico estándar
+    
+    // Velocidad actual (podría ser corriendo en el futuro)
+    float currentSpeed = WALK_SPEED;
+    
+    // Control de movimiento horizontal
+    float speedMultiplier = isGrounded ? 1.0f : AIR_CONTROL;
+    position[0] += moveVec[0] * currentSpeed * speedMultiplier * deltaTime; // X
+    position[2] += moveVec[1] * currentSpeed * speedMultiplier * deltaTime; // Z
+    
+    // Sistema de salto mejorado con buffer
+    bool jumpPressed = shouldJump();
+    bool jumpJustPressed = jumpPressed && !wasJumpPressed;
+    wasJumpPressed = jumpPressed;
+    
+    // Salto solo si está en el suelo
+    if (jumpJustPressed && isGrounded) {
+        verticalVelocity = JUMP_FORCE;
+        isGrounded = false;
     }
-
-    // aplicar gravedad
-    verticalSpeed -= 9.8f * deltaTime;
-    position[1] += verticalSpeed * deltaTime;
-
-    // suelo
-    if (position[1] < 0.0f) {
-        position[1] = 0.0f;
-        verticalSpeed = 0.0f;
-        isJumping = false;
+    
+    // Aplicar gravedad
+    verticalVelocity -= GRAVITY * deltaTime;
+    position[1] += verticalVelocity * deltaTime;
+    
+    // Control de suelo con coyote time
+    if (position[1] <= GROUND_LEVEL) {
+        position[1] = GROUND_LEVEL;
+        if (verticalVelocity < 0.0f) {
+            verticalVelocity = 0.0f;
+            isGrounded = true;
+        }
+    } else {
+        // En el aire
+        if (position[1] > GROUND_LEVEL + 0.1f) {
+            isGrounded = false;
+        }
     }
 }

@@ -30,7 +30,7 @@ struct Camera {
 
 // Camera functions (matching Java Cam class)
 void initCamera(struct Camera* camera, float angleDeg);
-void updateCamera(struct Camera* camera, vec3 playerPos);
+void updateCamera(struct Camera* camera, float* playerPos);
 mat4* getViewMatrix(struct Camera* camera);
 mat4* getProjectionMatrix(struct Camera* camera, float aspect);
 

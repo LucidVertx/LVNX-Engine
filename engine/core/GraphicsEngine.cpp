@@ -183,7 +183,7 @@ void loop() {
         cube.update(deltaTime);
 
         // Update camera
-        updateCamera(&camera, *cube.getPosition());
+        updateCamera(&camera, cube.getPosition());
 
         // Clear screen
         glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
@@ -195,8 +195,13 @@ void loop() {
 
         // Shader uniforms
         useShaderProgram(shaderProgram);
+        
+        // Upload view and projection matrices to shader - CRITICAL for camera following
+        setShaderMat4(shaderProgram, "view", *view);
+        setShaderMat4(shaderProgram, "projection", *projection);
+        
         setShaderVec3(shaderProgram, "fogColor", (vec3){0.1f, 0.1f, 0.15f});
-        setShaderVec3(shaderProgram, "playerPos", *cube.getPosition());
+        setShaderVec3(shaderProgram, "playerPos", cube.getPosition());
         setShaderFloat(shaderProgram, "playerGlowRadius", 15.0f);
         setShaderFloat(shaderProgram, "time", currentFrame);
         setShaderFloat(shaderProgram, "screenResolutionX", (float)currentWindowWidth);

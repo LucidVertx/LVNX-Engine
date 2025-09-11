@@ -20,7 +20,7 @@ void initCamera(struct Camera* camera, float angleDeg) {
     
 }
 
-void updateCamera(struct Camera* camera, vec3 playerPos) {
+void updateCamera(struct Camera* camera, float* playerPos) {
     // Update camera in isometric mode (exactly like Java update method)
     float rad = glm_rad(camera->angleDeg);
     

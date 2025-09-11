@@ -35,7 +35,7 @@ void initInputManager(GLFWwindow* window);
 void keyCallback(GLFWwindow* window, int key, int scancode, int action, int mods);
 void updateInputState(GLFWwindow* window);
 bool isKeyPressed(InputKey key);
-void getMovementVector(vec2 out);
+void getMovementVector(float out[2], float cameraAngleDeg);
 bool shouldJump();
 void cleanupInputManager();
 

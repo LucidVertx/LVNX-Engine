@@ -7,7 +7,7 @@ struct Ground; // forward declaration
 
 class Cube {
 public:
-    vec3 position;
+    float position[3];  // Posición del jugador [X, Y, Z]
     unsigned int VAO, VBO, EBO;
 
     Cube();
@@ -19,7 +19,7 @@ public:
 
     void update(float deltaTime); // actualización de movimiento
 
-    vec3* getPosition() { return &position; }
+    float* getPosition() { return position; }
 };
 
 #endif

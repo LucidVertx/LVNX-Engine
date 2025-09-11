@@ -7,18 +7,41 @@
 struct InputState g_inputState;
 
 void initInputManager(GLFWwindow* window) {
-    // Inicializar todo en falso
+    // Inicializar estado de input limpio
     memset(&g_inputState, 0, sizeof(g_inputState));
-
-    // Registrar callback de teclado
+    
+    // Configurar callbacks de entrada
     glfwSetKeyCallback(window, keyCallback);
-    printf("[InputManager] Initialized input system - WASD movement, SPACE jump, ESC exit\n");
+    
+    // Habilitar input repetitivo para movimiento suave
+    glfwSetInputMode(window, GLFW_STICKY_KEYS, GLFW_TRUE);
+    
+    printf("[InputManager] Sistema de input inicializado:\n");
+    printf("  - WASD: Movimiento del jugador\n");
+    printf("  - SPACE: Salto\n");
+    printf("  - ESC: Salir\n");
+    printf("  - F11: Pantalla completa\n");
 }
 
 void keyCallback(GLFWwindow* window, int key, int scancode, int action, int mods) {
-    (void)scancode;
+    (void)scancode;  // Suprimir warning de parámetro no usado
     (void)mods;
-
+    
+    // Manejar teclas de acción única (press solamente)
+    if (action == GLFW_PRESS) {
+        switch (key) {
+            case GLFW_KEY_ESCAPE:
+                printf("[InputManager] Saliendo del juego...\n");
+                glfwSetWindowShouldClose(window, GLFW_TRUE);
+                break;
+            case GLFW_KEY_F11:
+                // Alternar pantalla completa (manejado en otro lugar)
+                printf("[InputManager] Alternando pantalla completa\n");
+                break;
+        }
+    }
+    
+    // Manejar teclas de movimiento (press/release)
     if (action == GLFW_PRESS || action == GLFW_REPEAT) {
         switch (key) {
             case GLFW_KEY_W: g_inputState.moveForward = true; break;
@@ -26,7 +49,6 @@ void keyCallback(GLFWwindow* window, int key, int scancode, int action, int mods
             case GLFW_KEY_S: g_inputState.moveBackward = true; break;
             case GLFW_KEY_D: g_inputState.moveRight = true; break;
             case GLFW_KEY_SPACE: g_inputState.jump = true; break;
-            case GLFW_KEY_ESCAPE: glfwSetWindowShouldClose(window, GLFW_TRUE); break;
         }
     } else if (action == GLFW_RELEASE) {
         switch (key) {
@@ -61,16 +83,22 @@ bool isKeyPressed(InputKey key) {
     }
 }
 
-void getMovementVector(float out[2]) {
-    out[0] = 0.0f;
-    out[1] = 0.0f;
-
-    // Movimiento en 8 direcciones con prioridad
-    if (g_inputState.moveForward)  out[1] += 1.0f;  // W = adelante (+Z)
-    if (g_inputState.moveBackward) out[1] -= 1.0f;  // S = atrás (-Z)
-    if (g_inputState.moveLeft)     out[0] -= 1.0f;  // A = izquierda (-X)
-    if (g_inputState.moveRight)    out[0] += 1.0f;  // D = derecha (+X)
-
+void getMovementVector(float out[2], float cameraAngleDeg) {
+    // Movimiento relativo a la cámara isométrica
+    float forward = 0.0f, right = 0.0f;
+    
+    if (g_inputState.moveForward)  forward += 1.0f;  // W = hacia adelante
+    if (g_inputState.moveBackward) forward -= 1.0f;  // S = hacia atrás  
+    if (g_inputState.moveRight)    right += 1.0f;    // D = derecha
+    if (g_inputState.moveLeft)     right -= 1.0f;    // A = izquierda
+    
+    // Convertir ángulo a radianes y rotar según perspectiva de cámara
+    float rad = cameraAngleDeg * (3.14159265f / 180.0f);
+    
+    // Aplicar rotación para movimiento relativo a la cámara isométrica
+    out[0] = forward * (-cosf(rad)) + right * (sinf(rad));   // X
+    out[1] = forward * (-sinf(rad)) + right * (-cosf(rad));  // Z
+    
     // Normalizar para movimiento diagonal consistente
     float length = sqrt(out[0] * out[0] + out[1] * out[1]);
     if (length > 0.001f) {  // Evitar división por cero

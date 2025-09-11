@@ -20,7 +20,7 @@ void deleteShaderProgram(unsigned int program);
 
 // Basic uniform setters
 void setShaderMat4(unsigned int program, const char* name, mat4 matrix);
-void setShaderVec3(unsigned int program, const char* name, vec3 vector);
+void setShaderVec3(unsigned int program, const char* name, float* vector);
 void setShaderFloat(unsigned int program, const char* name, float value);
 void setShaderInt(unsigned int program, const char* name, int value);
 void setShaderMat4Array(unsigned int program, const char* name, mat4* matrices, int count);
