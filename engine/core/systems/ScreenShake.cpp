@@ -25,8 +25,6 @@ void initScreenShake(struct ScreenShake* shake) {
         srand((unsigned int)time(NULL));
         seeded = true;
     }
-    
-    printf("[ScreenShake] Sistema de temblor mejorado inicializado\n");
 }
 
 void triggerScreenShake(struct ScreenShake* shake, float intensity, float duration) {
@@ -35,8 +33,7 @@ void triggerScreenShake(struct ScreenShake* shake, float intensity, float durati
         shake->duration = duration;
         shake->timer = 0.0f;
         shake->active = true;
-        shake->trauma = fminf(shake->trauma + intensity, 1.0f); // Add trauma
-        printf("[ScreenShake] Temblor mejorado: intensidad=%.2f duración=%.2f trauma=%.2f\n", 
+        shake->trauma = fminf(shake->trauma + intensity, 1.0f);
                intensity, duration, shake->trauma);
     }
 }

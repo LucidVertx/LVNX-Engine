@@ -80,7 +80,7 @@ void init() {
         glfwWindowHint(GLFW_CONTEXT_VERSION_MINOR, minor);
         glfwWindowHint(GLFW_VISIBLE, GLFW_TRUE); // visible for VNC
         glfwWindowHint(GLFW_DOUBLEBUFFER, GLFW_TRUE);
-        window.self = glfwCreateWindow(currentWindowWidth, currentWindowHeight, "LVNX Engine", NULL, NULL);
+        window.self = glfwCreateWindow(currentWindowWidth, currentWindowHeight, "LucasWorld", NULL, NULL);
         if (window.self) {
             printf("[GE] Created window with %s %d.%d\n", label, major, minor);
             return true;

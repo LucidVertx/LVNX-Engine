@@ -23,6 +23,7 @@ void initInputManager(GLFWwindow* window) {
     printf("  - R: Respawn\n");
     printf("  - M: Modo top-down\n");
     printf("  - ESC: Salir\n");
+    printf("  - F4: Alternar modo wireframe\n");
     printf("  - F11: Alternar día/noche\n");
 }
 
@@ -36,6 +37,11 @@ void keyCallback(GLFWwindow* window, int key, int scancode, int action, int mods
             case GLFW_KEY_ESCAPE:
                 printf("[InputManager] Saliendo del juego...\n");
                 glfwSetWindowShouldClose(window, GLFW_TRUE);
+                break;
+            case GLFW_KEY_F4:
+                // Alternar wireframe
+                g_inputState.wireframeMode = !g_inputState.wireframeMode;
+                printf("[InputManager] Wireframe mode: %s\n", g_inputState.wireframeMode ? "ON" : "OFF");
                 break;
             case GLFW_KEY_F7:
                 // Alternar día/noche
@@ -153,6 +159,10 @@ bool shouldToggleDayNight() {
         return true;
     }
     return false;
+}
+
+bool shouldToggleWireframe() {
+    return g_inputState.wireframeMode;
 }
 
 void cleanupInputManager() {

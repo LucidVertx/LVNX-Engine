@@ -80,7 +80,7 @@ void init() {
         glfwWindowHint(GLFW_CONTEXT_VERSION_MINOR, minor);
         glfwWindowHint(GLFW_VISIBLE, GLFW_TRUE); // visible for VNC
         glfwWindowHint(GLFW_DOUBLEBUFFER, GLFW_TRUE);
-        window.self = glfwCreateWindow(currentWindowWidth, currentWindowHeight, "LVNX Engine", NULL, NULL);
+        window.self = glfwCreateWindow(currentWindowWidth, currentWindowHeight, "LucasWorld", NULL, NULL);
         if (window.self) {
             printf("[GE] Created window with %s %d.%d\n", label, major, minor);
             return true;
@@ -209,7 +209,10 @@ void loop() {
         // Update cube/player
         cube.update(deltaTime);
 
-        // Update camera
+        // Update screen shake system FIRST (before camera)
+        updateScreenShake(&screenShake, deltaTime);
+
+        // Update camera (will use current frame's shake)
         updateCamera(&camera, cube.getPosition(), deltaTime);
         
         // Update day/night cycle
@@ -217,9 +220,6 @@ void loop() {
         
         // Update particle system
         updateParticleSystem(&particleSystem, deltaTime);
-        
-        // Update screen shake system
-        updateScreenShake(&screenShake, deltaTime);
 
         // Dynamic background color based on day/night cycle
         if (dayNightCycle.isNight) {
