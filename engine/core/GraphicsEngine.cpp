@@ -91,48 +91,6 @@ static void _keysCallback(GLFWwindow* win, int key, int, int action, int)
     }
 }
 
-void printSystemInfo() {
-    printf("\n\nDebugging SYS:\n");
-    printf("Game                : LVNX Engine\n");
-    
-    // OS Information
-#ifdef _WIN32
-    printf("OS                  : Windows\n");
-#else
-    struct utsname unameData;
-    if (uname(&unameData) == 0) {
-        printf("OS                  : %s %s\n", unameData.sysname, unameData.release);
-    } else {
-        printf("OS                  : Linux/Unix\n");
-    }
-#endif
-
-    // OpenGL Version
-    const GLubyte* ver = glGetString(GL_VERSION);
-    if (ver)
-        printf("OpenGL Version      : %s\n", ver);
-    else
-        printf("OpenGL Version      : (unknown - no context?)\n");
-        
-    printf("GLFW Version        : %d.%d.%d\n", GLFW_VERSION_MAJOR, GLFW_VERSION_MINOR, GLFW_VERSION_REVISION);
-    printf("Game Version        : 0.1.18 internDEV\n");
-    
-    // Memory Information
-#ifdef _WIN32
-    MEMORYSTATUSEX memInfo;
-    memInfo.dwLength = sizeof(MEMORYSTATUSEX);
-    GlobalMemoryStatusEx(&memInfo);
-    printf("Total RAM           : %lld MB\n", memInfo.ullTotalPhys / (1024 * 1024));
-#else
-    struct sysinfo memInfo;
-    if (sysinfo(&memInfo) == 0) {
-        printf("Total RAM           : %ld MB\n", memInfo.totalram / (1024 * 1024));
-    }
-#endif
-
-    printf("----------------------------------\n");
-}
-
 void init() {
     if (!glfwInit()) {
         printf("Failed to initialize GLFW\n");
@@ -195,7 +153,16 @@ void init() {
     // Set initial viewport
     glViewport(0, 0, currentWindowWidth, currentWindowHeight);
     
-    printSystemInfo();
+    // System info
+    const GLubyte* renderer = glGetString(GL_RENDERER);
+    const GLubyte* version = glGetString(GL_VERSION);
+    printf("Debugging SYS:\n");
+    printf("Game                : LVNX Engine\n");
+    printf("OpenGL Version      : %s\n", version ? (char*)version : "Unknown");
+    printf("Renderer            : %s\n", renderer ? (char*)renderer : "Unknown");
+    printf("Game Version        : 0.1.18 internDEV\n");
+    printf("----------------------------------\n");
+    
     printf("GE Initialized...\n");
     
     // Initialize camera and game objects (Project Zomboid style with 45° angle)
@@ -211,7 +178,6 @@ void init() {
         exit(1);
     }
     
-    printf("[Main] Camera, Ground, and Player Cube initialized\n");
     printf("[Controls] WASD to move, SPACE to jump, ESC to exit\n");
 }
 

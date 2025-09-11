@@ -1,0 +1,28 @@
+// engine/GE.h
+#ifndef GE_H
+#define GE_H
+
+#include "glad/glad.h"
+#include <GLFW/glfw3.h>
+
+#ifdef __cplusplus
+extern "C" {
+#endif
+
+struct Window {
+    GLFWwindow* self;
+};
+
+extern struct Window window;
+
+// Inicialización y loop
+void run();
+void init();
+void loop();
+void terminateWindow();
+
+#ifdef __cplusplus
+}
+#endif
+
+#endif

@@ -1,5 +1,6 @@
 { pkgs }: {
     deps = [
+      pkgs.pacman
       pkgs.xorg.libXinerama
       pkgs.xorg.libXcursor
       pkgs.xorg.libXi
