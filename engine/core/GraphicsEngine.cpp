@@ -2,16 +2,31 @@
 #include "GE.h"
 #include "entities/camera/Camera.h"
 #include "../entities/player/Player.h"
+#include "../entities/ground/Ground.h"
+#include "../entities/cube/Cube.h"
+#include "visuals/SHA.h"
 #include "glad/glad.h"
 #include <GLFW/glfw3.h>
 
 #include <cstdio>
 #include <cstdlib>
 
+#ifdef _WIN32
+    #include <windows.h>
+#else
+    #include <sys/utsname.h>
+    #include <unistd.h>
+    #include <sys/sysinfo.h>
+#endif
 
 struct Window window;  // Define the actual window variable
-extern struct Camera camera;
-extern struct Player player;
+
+// Game objects
+struct Camera camera;
+struct Player player;
+struct Ground ground;
+struct Cube cube;
+unsigned int shaderProgram;
 
 static void _keysCallback(GLFWwindow* win, int key, int, int action, int)
 {
