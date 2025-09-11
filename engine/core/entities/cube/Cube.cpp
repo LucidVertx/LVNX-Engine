@@ -1,6 +1,7 @@
-#include "Cube.h"
 #include <glad/glad.h>
+#include "Cube.h"
 #include <GLFW/glfw3.h>
+#include <cglm/cglm.h>
 #include <cmath>
 
 // vértices de un cubo (posiciones + coords UV)
