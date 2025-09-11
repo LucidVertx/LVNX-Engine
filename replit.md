@@ -65,6 +65,11 @@ Preferred communication style: Simple, everyday language.
 ## Controls
 - **WASD**: Movimiento del jugador
 - **SPACE**: Saltar
+- **SHIFT**: Correr
+- **R**: Respawn
+- **M**: Modo top-down
+- **F4**: Alternar modo wireframe (nuevo)
+- **F7**: Alternar día/noche
 - **F11**: Alternar pantalla completa
 - **ESC**: Salir del juego
 
@@ -78,6 +83,7 @@ Preferred communication style: Simple, everyday language.
 - ✅ **NUEVO**: Shaders atmosféricos con baja luz y niebla densa implementados
 - ✅ **NUEVO**: Sistemas dinámicos: partículas, power-ups, audio 3D, UI, día/noche
 - ✅ **NUEVO**: Efectos visuales avanzados: screen shake, CRT retro, atmósfera neblinosa
+- ✅ **NUEVO**: Modo wireframe activable con F4 para debug y visualización 3D
 
 ### Architecture Decisions
 - **Header Order**: GLAD → GLFW → CGLM para evitar conflictos OpenGL
