@@ -11,8 +11,8 @@ void initCamera(struct Camera* camera, float angleDeg) {
     glm_vec3_copy((vec3){0.0f, 1.0f, 0.0f}, camera->up);
     
     // Configurable settings (exactly like Java)
-    camera->camHeight = 10.0f;     // Height above player
-    camera->camDistance = 12.0f;   // Distance from player  
+    camera->camHeight = 14.0f;     // Height above player
+    camera->camDistance = 11.0f;   // Distance from player  
     camera->angleDeg = angleDeg;   // Angle in X/Z (isometric)
     
     camera->fov = 60.0f;

@@ -11,8 +11,8 @@ void initCamera(struct Camera* camera, float angleDeg) {
     glm_vec3_copy((vec3){0.0f, 1.0f, 0.0f}, camera->up);
     
     // Configurable settings (exactly like Java)
-    camera->camHeight = 10.0f;     // Height above player
-    camera->camDistance = 12.0f;   // Distance from player  
+    camera->camHeight = 14.0f;     // Height above player
+    camera->camDistance = 11.0f;   // Distance from player  
     camera->angleDeg = angleDeg;   // Angle in X/Z (isometric)
     
     camera->fov = 60.0f;
@@ -32,7 +32,7 @@ void initCamera(struct Camera* camera, float angleDeg) {
     
 }
 
-void updateCamera(struct Camera* camera, float* playerPos, float deltaTime, struct ScreenShake* screenShake) {
+void updateCamera(struct Camera* camera, float* playerPos, float deltaTime) {
     // Check for top-down mode toggle
     static bool wasTopDownPressed = false;
     bool topDownPressed = shouldToggleTopDown();
@@ -53,13 +53,10 @@ void updateCamera(struct Camera* camera, float* playerPos, float deltaTime, stru
     float z = playerPos[2] + camera->camDistance * sinf(rad);
     float y = camera->currentHeight;
     
-    // Apply screen shake offset
-    vec3 shakeOffset;
-    getShakeOffset(screenShake, shakeOffset);
-    
-    camera->position[0] = x + shakeOffset[0];
-    camera->position[1] = y + shakeOffset[1];
-    camera->position[2] = z + shakeOffset[2];
+    // Set camera position (no screen shake anymore)
+    camera->position[0] = x;
+    camera->position[1] = y;
+    camera->position[2] = z;
     
     // ARREGLADO: Menos seguimiento Y para evitar estiramiento al saltar
     float desiredTargetY = playerPos[1] + 0.5f; // Offset más bajo

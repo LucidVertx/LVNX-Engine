@@ -188,6 +188,20 @@ void loop() {
         // Input
         updateInputState(window.self);
         
+        // Check for wireframe toggle (F4)
+        static bool lastWireframeState = false;
+        bool currentWireframeState = shouldToggleWireframe();
+        if (currentWireframeState != lastWireframeState) {
+            if (currentWireframeState) {
+                glPolygonMode(GL_FRONT_AND_BACK, GL_LINE);
+                printf("[GE] Wireframe mode activated\n");
+            } else {
+                glPolygonMode(GL_FRONT_AND_BACK, GL_FILL);
+                printf("[GE] Wireframe mode deactivated\n");
+            }
+            lastWireframeState = currentWireframeState;
+        }
+        
         // Check for day/night toggle (F11)
         if (shouldToggleDayNight()) {
             toggleDayNight(&dayNightCycle);
