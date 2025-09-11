@@ -1,5 +1,7 @@
 // engine/main.cpp
-#include "GE.h"
+#include "core/GE.h"
+#include "core/entities/camera/Camera.h"
+#include "entities/player/Player.h"
 
 #include <cstdio>
 #include <cstdlib>
@@ -9,28 +11,64 @@
 #include "glad/glad.h"
 #include <GLFW/glfw3.h>
 
+#ifdef _WIN32
+    #include <windows.h>
+#else
+    #include <sys/utsname.h>
+    #include <unistd.h>
+    #include <sys/sysinfo.h>
+#endif
+
+// Global game objects
+struct Camera camera;
+struct Player player;
+
+void clearScreen() {
+    try {
+#ifdef _WIN32
+        system("cls");
+#else
+        system("clear");
+#endif
+    } catch (...) {
+        for (int i = 0; i < 50; i++) {
+            printf("\n");
+        }
+    }
+}
+
 void PrintSystemInfo() {
     printf("\n\n\nDebugging SYS:\n\n");
     printf("Game                : LVNX Engine\n");
 
-    // OpenGL Version (only valid AFTER context + glad)
     const GLubyte* ver = glGetString(GL_VERSION);
     if (ver)
         printf("OpenGL Version      : %s\n", ver);
     else
         printf("OpenGL Version      : (unknown - no context?)\n");
 
-    printf("Game Version        : 0.1.10 internDEV\n");
+    printf("Game Version        : 0.1.18 internDEV\n");
     printf("----------------------------------\n");
-    printf("GE Initialized...\n");
 }
 
 int main() {
-    // Initialize the window + GL context
+    clearScreen();
+    printf("\n\nLVNX Engine Starting...\n");
+    
+    // Initialize the window + GL 
     init();
-    // Now GL funcs are loaded (gladLoadGLLoader happens in init), so print info
     PrintSystemInfo();
-    printf("[GE] Window created.\n");
-    // Enter main loop
+    printf("GE Initialized...\n");
+    
+    // Initialize camera and player
+    initCamera(&camera, 1280.0f / 720.0f);
+    initPlayer(&player);
+    
+    printf("[Main] Camera and Player initialized\n");
+    printf("[Controls] WASD to move, SPACE to jump, ESC to exit\n");
+    
+    // Game loop
     loop();
+    
+    return 0;
 }

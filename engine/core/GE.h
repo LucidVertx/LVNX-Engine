@@ -11,12 +11,12 @@ extern "C" {
 
 struct Window {
     GLFWwindow* self;
-    const char* title;
 };
 
 extern struct Window window;
 
 // Inicialización y loop
+void run();
 void init();
 void loop();
 void terminateWindow();

@@ -1,50 +1,37 @@
 // engine/core/GraphicsEngine.cpp
-#include "../GE.h"
+#include "GE.h"
+#include "entities/camera/Camera.h"
+#include "../entities/player/Player.h"
 #include "glad/glad.h"
 #include <GLFW/glfw3.h>
 
 #include <cstdio>
 #include <cstdlib>
 
-// VAO/VBO globals (inicializados a 0 para evitar delete sobre basura)
-static GLuint VAO = 0;
-static GLuint VBO = 0;
 
-struct Window window;
+struct Window window;  // Define the actual window variable
+extern struct Camera camera;
+extern struct Player player;
 
-static void _keyboardCallback(GLFWwindow* win, int key, int , int action, int ) {
-    if (key == GLFW_KEY_ESCAPE && action == GLFW_PRESS)
-        glfwSetWindowShouldClose(win, true);
-
-    if (key == GLFW_KEY_R && action == GLFW_PRESS){
-        glClearColor(1.0f, 0.0f, 0.0f, 0.0f);
-    }
-
-    if (key == GLFW_KEY_G && action == GLFW_PRESS){
-        glClearColor(0.0f, 1.0f, 0.0f, 0.0f);
-    }
-
-    if (key == GLFW_KEY_B && action == GLFW_PRESS){
-        glClearColor(0.0f, 0.0f, 1.0f, 0.0f);
-    }
-
-    if (key == GLFW_KEY_SPACE && action == GLFW_PRESS){
-        glClearColor(0.0f, 0.0f, 0.0f, 0.0f);
-    }
+static void _keysCallback(GLFWwindow* win, int key, int, int action, int)
+{
+    if (key == GLFW_KEY_ESCAPE && action == GLFW_PRESS) glfwSetWindowShouldClose(win, true);
+    if (key == GLFW_KEY_R && action == GLFW_PRESS){ glClearColor(1.0f, 0.0f, 0.0f, 0.0f); }
+    if (key == GLFW_KEY_G && action == GLFW_PRESS){ glClearColor(0.0f, 1.0f, 0.0f, 0.0f); }
+    if (key == GLFW_KEY_B && action == GLFW_PRESS){ glClearColor(0.0f, 0.0f, 1.0f, 0.0f); }
+    if (key == GLFW_KEY_SPACE && action == GLFW_PRESS){ glClearColor(0.0f, 0.0f, 0.0f, 0.0f); }
 }
 
 void init() {
     if (!glfwInit()) {
         printf("Failed to initialize GLFW\n");
-        exit(1);
-    }
+        exit(1);}
 
     auto errorCallback = [](int error, const char* description) {
         printf("GLFW Error %d: %s\n", error, description);
     };
     glfwSetErrorCallback(errorCallback);
 
-    // Request a reasonably modern context; fallback logic handled 
     glfwDefaultWindowHints();
     glfwWindowHint(GLFW_CONTEXT_VERSION_MAJOR, 3);
     glfwWindowHint(GLFW_CONTEXT_VERSION_MINOR, 3);
@@ -72,7 +59,38 @@ void init() {
 
     glEnable(GL_DEPTH_TEST);
 
-    glfwSetKeyCallback(window.self, _keyboardCallback);
+    glfwSetKeyCallback(window.self, _keysCallback);
+}
+
+void loop() {
+    glClearColor(0.2f, 0.3f, 0.3f, 1.0f);
+    
+    float lastFrame = 0.0f;
+    
+    while (!glfwWindowShouldClose(window.self)) {
+        // Calculate delta time
+        float currentFrame = glfwGetTime();
+        float deltaTime = currentFrame - lastFrame;
+        lastFrame = currentFrame;
+        
+        // Handle input
+        handlePlayerInput(&player, window.self);
+        
+        // Update game objects
+        updatePlayer(&player, deltaTime);
+        updateCameraTarget(&camera, *getPlayerPosition(&player));
+        
+        // Render prep
+        glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
+
+        // Here we would render the player and world using the camera matrices
+        // For now just clear with a different color to show it's working
+        
+        glfwSwapBuffers(window.self);
+        glfwPollEvents();
+    }
+
+    terminateWindow();
 }
 
 void terminateWindow() {
@@ -81,22 +99,4 @@ void terminateWindow() {
         window.self = nullptr;
     }
     glfwTerminate();
-}
-
-void loop() {
-    glClearColor(0.0f, 0.0f, 0.0f, 0.0f);
-    
-    while (!glfwWindowShouldClose(window.self)) {
-        // Render prep
-        glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
-
-        glfwSwapBuffers(window.self);
-        glfwPollEvents();
-    }
-
-    // Solo borrar si fueron creados (0 is safe to pass but being explícitos)
-    if (VAO) glDeleteVertexArrays(1, &VAO);
-    if (VBO) glDeleteBuffers(1, &VBO);
-
-    terminateWindow();
 }
