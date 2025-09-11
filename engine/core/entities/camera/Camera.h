@@ -40,8 +40,7 @@ struct Camera {
 
 // Camera functions (matching Java Cam class)
 void initCamera(struct Camera* camera, float angleDeg);
-struct ScreenShake;
-void updateCamera(struct Camera* camera, float* playerPos, float deltaTime, struct ScreenShake* screenShake);
+void updateCamera(struct Camera* camera, float* playerPos, float deltaTime);
 mat4* getViewMatrix(struct Camera* camera);
 mat4* getProjectionMatrix(struct Camera* camera, float aspect);
 

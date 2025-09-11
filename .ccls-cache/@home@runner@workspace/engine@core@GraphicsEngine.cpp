@@ -8,8 +8,8 @@
 #include "entities/cube/Cube.h"
 #include "visuals/SHA.h"
 #include "systems/DayNightCycle.h"
-#include "systems/ScreenShake.h"
 #include "systems/ParticleSystem.h"
+#include "systems/PowerUps.h"
 #include "../input/InputManager.h"
 
 #include <cstdio>

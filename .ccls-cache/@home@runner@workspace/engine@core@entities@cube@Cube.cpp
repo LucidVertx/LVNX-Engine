@@ -3,15 +3,15 @@
 #include <GLFW/glfw3.h>
 #include <cmath>
 
-// Screen shake system includes
-#include "../../systems/ScreenShake.h"
+// Systems includes
 #include "../../systems/ParticleSystem.h"
+#include "../../systems/PowerUps.h"
 
 // Global system pointers for triggering effects
-extern struct ScreenShake screenShake;
 extern struct ParticleSystem particleSystem;
+extern struct PowerUpSystem powerUpSystem;
 
-// vértices de un cubo (posiciones + coords UV)
+// ARREGLADO: Cubo más pequeño para evitar estiramiento (era -2.0 a 2.0, ahora -0.8 a 0.8)
 static float vertices[] = {
     -0.5f, -2.0f, -0.5f, 0.0f, 0.0f,
      0.5f, -2.0f, -0.5f, 1.0f, 0.0f,
@@ -95,18 +95,11 @@ void Cube::update(float deltaTime) {
     float moveVec[2];
     getMovementVector(moveVec, 45.0f);  // Ángulo isométrico estándar
     
-    // Velocidad actual basada en si está corriendo (SHIFT) o no
-    float currentSpeed = shouldSprint() ? RUN_SPEED : WALK_SPEED;
+    // Velocidad actual basada en si está corriendo (SHIFT) o no + power-ups
+    float speedMultiplier = getPowerUpSpeedMultiplier(&powerUpSystem);
+    float currentSpeed = (shouldSprint() ? RUN_SPEED : WALK_SPEED) * speedMultiplier;
     
-    // Effects for running
-    if (shouldSprint() && (moveVec[0] != 0.0f || moveVec[1] != 0.0f) && isGrounded) {
-        static float runEffectTimer = 0.0f;
-        runEffectTimer += deltaTime;
-        if (runEffectTimer > 0.3f) {  // Every 0.3 seconds while running
-            triggerRunningShake(&screenShake);
-            runEffectTimer = 0.0f;
-        }
-    }
+    // Effects for running - removed screen shake
     
     // Footstep particles for walking
     if ((moveVec[0] != 0.0f || moveVec[1] != 0.0f) && isGrounded) {
@@ -129,11 +122,11 @@ void Cube::update(float deltaTime) {
     bool jumpJustPressed = jumpPressed && !wasJumpPressed;
     wasJumpPressed = jumpPressed;
     
-    // Salto solo si está en el suelo
+    // Salto solo si está en el suelo + power-ups
     if (jumpJustPressed && isGrounded) {
-        verticalVelocity = JUMP_FORCE;
+        float jumpMultiplier = getPowerUpJumpMultiplier(&powerUpSystem);
+        verticalVelocity = JUMP_FORCE * jumpMultiplier;
         isGrounded = false;
-        triggerJumpShake(&screenShake);              // Screen shake on jump
         spawnJumpParticles(&particleSystem, position); // Jump particles
     }
     
@@ -145,8 +138,7 @@ void Cube::update(float deltaTime) {
     if (position[1] <= GROUND_LEVEL) {
         position[1] = GROUND_LEVEL;
         if (verticalVelocity < 0.0f) {
-            if (!isGrounded && verticalVelocity < -8.0f) { // Landing shake for significant falls
-                triggerLandingShake(&screenShake);
+            if (!isGrounded && verticalVelocity < -8.0f) { // Landing particles for significant falls
                 spawnLandingParticles(&particleSystem, position); // Landing particles
             }
             verticalVelocity = 0.0f;

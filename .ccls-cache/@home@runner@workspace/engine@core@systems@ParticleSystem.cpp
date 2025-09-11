@@ -1,5 +1,5 @@
 #include "ParticleSystem.h"
-#include "../../../../lib/glad/glad.h"
+#include "../../../lib/glad/glad.h"
 #include <cmath>
 #include <cstdlib>
 #include <ctime>

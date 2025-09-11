@@ -3,7 +3,6 @@
 #include <cmath>
 #include <cstdio>
 #include "../../../input/InputManager.h"
-#include "../../systems/ScreenShake.h"
 
 void initCamera(struct Camera* camera, float angleDeg) {
     // Initialize like Java constructor: new Cam(45f)
@@ -33,7 +32,7 @@ void initCamera(struct Camera* camera, float angleDeg) {
     
 }
 
-void updateCamera(struct Camera* camera, float* playerPos, float deltaTime, struct ScreenShake* screenShake) {
+void updateCamera(struct Camera* camera, float* playerPos, float deltaTime) {
     // Check for top-down mode toggle
     static bool wasTopDownPressed = false;
     bool topDownPressed = shouldToggleTopDown();
@@ -54,13 +53,10 @@ void updateCamera(struct Camera* camera, float* playerPos, float deltaTime, stru
     float z = playerPos[2] + camera->camDistance * sinf(rad);
     float y = camera->currentHeight;
     
-    // Apply screen shake offset
-    vec3 shakeOffset;
-    getShakeOffset(screenShake, shakeOffset);
-    
-    camera->position[0] = x + shakeOffset[0];
-    camera->position[1] = y + shakeOffset[1];
-    camera->position[2] = z + shakeOffset[2];
+    // Set camera position (no screen shake anymore)
+    camera->position[0] = x;
+    camera->position[1] = y;
+    camera->position[2] = z;
     
     // ARREGLADO: Menos seguimiento Y para evitar estiramiento al saltar
     float desiredTargetY = playerPos[1] + 0.5f; // Offset más bajo
