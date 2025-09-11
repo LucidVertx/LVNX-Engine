@@ -37,7 +37,7 @@ void keyCallback(GLFWwindow* window, int key, int scancode, int action, int mods
                 printf("[InputManager] Saliendo del juego...\n");
                 glfwSetWindowShouldClose(window, GLFW_TRUE);
                 break;
-            case GLFW_KEY_F11:
+            case GLFW_KEY_F7:
                 // Alternar día/noche
                 g_inputState.toggleDayNight = true;
                 printf("[InputManager] Alternando día/noche\n");
