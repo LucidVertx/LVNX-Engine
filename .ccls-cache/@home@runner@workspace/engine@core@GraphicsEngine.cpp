@@ -9,7 +9,7 @@
 #include "visuals/SHA.h"
 #include "systems/DayNightCycle.h"
 #include "systems/ParticleSystem.h"
-#include "systems/PowerUps.h"
+#include "systems/ScreenShake.h"
 #include "../input/InputManager.h"
 
 #include <cstdio>
@@ -31,7 +31,7 @@ struct Ground ground;
 struct Cube cube;
 struct DayNightCycle dayNightCycle;
 struct ParticleSystem particleSystem;
-struct PowerUpSystem powerUpSystem;
+struct ScreenShake screenShake;
 unsigned int shaderProgram;
 
 // Current window dimensions
@@ -147,7 +147,7 @@ void init() {
     cube.initGL();
     initDayNightCycle(&dayNightCycle);
     initParticleSystem(&particleSystem);
-    initPowerUpSystem(&powerUpSystem); // Initialize OpenGL resources for cube
+    initScreenShake(&screenShake); // Initialize screen shake system
 
     // Init InputManager
     initInputManager(window.self);
@@ -162,7 +162,6 @@ void init() {
 }
 
 void loop() {
-    glClearColor(0.1f, 0.1f, 0.15f, 1.0f);
 
     float lastFrame = glfwGetTime();
     lastFPSUpdate = lastFrame;
@@ -219,11 +218,17 @@ void loop() {
         // Update particle system
         updateParticleSystem(&particleSystem, deltaTime);
         
-        // Update power-up system
-        updatePowerUpSystem(&powerUpSystem, deltaTime, cube.getPosition());
-        
-        // Check power-up collision
-        checkPowerUpCollision(&powerUpSystem, cube.getPosition(), 2.0f);
+        // Update screen shake system
+        updateScreenShake(&screenShake, deltaTime);
+
+        // Dynamic background color based on day/night cycle
+        if (dayNightCycle.isNight) {
+            // Night: Deep dark blue
+            glClearColor(0.05f, 0.05f, 0.15f, 1.0f);
+        } else {
+            // Day: Light sky blue
+            glClearColor(0.5f, 0.7f, 0.9f, 1.0f);
+        }
 
         // Clear screen
         glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
@@ -247,7 +252,7 @@ void loop() {
         
         setShaderVec3(shaderProgram, "fogColor", currentFogColor);
         setShaderVec3(shaderProgram, "playerPos", cube.getPosition());
-        setShaderFloat(shaderProgram, "playerGlowRadius", getPowerUpGlowRadius(&powerUpSystem));
+        setShaderFloat(shaderProgram, "playerGlowRadius", 15.0f); // Fixed glow radius
         setShaderFloat(shaderProgram, "time", currentFrame);
         setShaderFloat(shaderProgram, "screenResolutionX", (float)currentWindowWidth);
         setShaderFloat(shaderProgram, "screenResolutionY", (float)currentWindowHeight);

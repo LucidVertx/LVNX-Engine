@@ -5,11 +5,11 @@
 
 // Systems includes
 #include "../../systems/ParticleSystem.h"
-#include "../../systems/PowerUps.h"
+#include "../../systems/ScreenShake.h"
 
 // Global system pointers for triggering effects
 extern struct ParticleSystem particleSystem;
-extern struct PowerUpSystem powerUpSystem;
+extern struct ScreenShake screenShake;
 
 // ARREGLADO: Cubo más pequeño para evitar estiramiento (era -2.0 a 2.0, ahora -0.8 a 0.8)
 static float vertices[] = {
@@ -95,9 +95,8 @@ void Cube::update(float deltaTime) {
     float moveVec[2];
     getMovementVector(moveVec, 45.0f);  // Ángulo isométrico estándar
     
-    // Velocidad actual basada en si está corriendo (SHIFT) o no + power-ups
-    float speedMultiplier = getPowerUpSpeedMultiplier(&powerUpSystem);
-    float currentSpeed = (shouldSprint() ? RUN_SPEED : WALK_SPEED) * speedMultiplier;
+    // Velocidad actual basada en si está corriendo (SHIFT) o no
+    float currentSpeed = shouldSprint() ? RUN_SPEED : WALK_SPEED;
     
     // Effects for running - removed screen shake
     
@@ -122,12 +121,12 @@ void Cube::update(float deltaTime) {
     bool jumpJustPressed = jumpPressed && !wasJumpPressed;
     wasJumpPressed = jumpPressed;
     
-    // Salto solo si está en el suelo + power-ups
+    // Salto solo si está en el suelo con screen shake
     if (jumpJustPressed && isGrounded) {
-        float jumpMultiplier = getPowerUpJumpMultiplier(&powerUpSystem);
-        verticalVelocity = JUMP_FORCE * jumpMultiplier;
+        verticalVelocity = JUMP_FORCE;
         isGrounded = false;
         spawnJumpParticles(&particleSystem, position); // Jump particles
+        triggerJumpShake(&screenShake); // Trigger jump screen shake
     }
     
     // Aplicar gravedad
@@ -140,6 +139,7 @@ void Cube::update(float deltaTime) {
         if (verticalVelocity < 0.0f) {
             if (!isGrounded && verticalVelocity < -8.0f) { // Landing particles for significant falls
                 spawnLandingParticles(&particleSystem, position); // Landing particles
+                triggerLandingShake(&screenShake); // Trigger landing screen shake
             }
             verticalVelocity = 0.0f;
             isGrounded = true;

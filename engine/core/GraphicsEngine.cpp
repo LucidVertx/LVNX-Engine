@@ -9,7 +9,7 @@
 #include "visuals/SHA.h"
 #include "systems/DayNightCycle.h"
 #include "systems/ParticleSystem.h"
-#include "systems/PowerUps.h"
+#include "systems/ScreenShake.h"
 #include "../input/InputManager.h"
 
 #include <cstdio>
@@ -31,7 +31,7 @@ struct Ground ground;
 struct Cube cube;
 struct DayNightCycle dayNightCycle;
 struct ParticleSystem particleSystem;
-struct PowerUpSystem powerUpSystem;
+struct ScreenShake screenShake;
 unsigned int shaderProgram;
 
 // Current window dimensions
@@ -147,7 +147,7 @@ void init() {
     cube.initGL();
     initDayNightCycle(&dayNightCycle);
     initParticleSystem(&particleSystem);
-    initPowerUpSystem(&powerUpSystem); // Initialize OpenGL resources for cube
+    initScreenShake(&screenShake); // Initialize screen shake system
 
     // Init InputManager
     initInputManager(window.self);
@@ -209,7 +209,10 @@ void loop() {
         // Update cube/player
         cube.update(deltaTime);
 
-        // Update camera
+        // Update screen shake system FIRST (before camera)
+        updateScreenShake(&screenShake, deltaTime);
+
+        // Update camera (will use current frame's shake)
         updateCamera(&camera, cube.getPosition(), deltaTime);
         
         // Update day/night cycle
@@ -217,12 +220,6 @@ void loop() {
         
         // Update particle system
         updateParticleSystem(&particleSystem, deltaTime);
-        
-        // Update power-up system
-        updatePowerUpSystem(&powerUpSystem, deltaTime, cube.getPosition());
-        
-        // Check power-up collision
-        checkPowerUpCollision(&powerUpSystem, cube.getPosition(), 2.0f);
 
         // Dynamic background color based on day/night cycle
         if (dayNightCycle.isNight) {
@@ -255,7 +252,7 @@ void loop() {
         
         setShaderVec3(shaderProgram, "fogColor", currentFogColor);
         setShaderVec3(shaderProgram, "playerPos", cube.getPosition());
-        setShaderFloat(shaderProgram, "playerGlowRadius", getPowerUpGlowRadius(&powerUpSystem));
+        setShaderFloat(shaderProgram, "playerGlowRadius", 15.0f); // Fixed glow radius
         setShaderFloat(shaderProgram, "time", currentFrame);
         setShaderFloat(shaderProgram, "screenResolutionX", (float)currentWindowWidth);
         setShaderFloat(shaderProgram, "screenResolutionY", (float)currentWindowHeight);

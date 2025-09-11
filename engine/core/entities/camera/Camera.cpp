@@ -3,6 +3,7 @@
 #include <cmath>
 #include <cstdio>
 #include "../../../input/InputManager.h"
+#include "../../systems/ScreenShake.h"
 
 void initCamera(struct Camera* camera, float angleDeg) {
     // Initialize like Java constructor: new Cam(45f)
@@ -33,6 +34,8 @@ void initCamera(struct Camera* camera, float angleDeg) {
 }
 
 void updateCamera(struct Camera* camera, float* playerPos, float deltaTime) {
+    // External screen shake reference
+    extern struct ScreenShake screenShake;
     // Check for top-down mode toggle
     static bool wasTopDownPressed = false;
     bool topDownPressed = shouldToggleTopDown();
@@ -53,21 +56,25 @@ void updateCamera(struct Camera* camera, float* playerPos, float deltaTime) {
     // ARREGLADO: Cámara estable - no sigue saltos
     float y = camera->currentHeight + 2.0f; // Altura fija relativa al nivel del suelo
     
-    // Set camera position (no screen shake anymore)
-    camera->position[0] = x;
-    camera->position[1] = y;
-    camera->position[2] = z;
+    // Apply screen shake to camera position and rotation
+    vec3 shakeOffset, shakeRotation;
+    getShakeOffset(&screenShake, shakeOffset);
+    getShakeRotation(&screenShake, shakeRotation);
+    
+    camera->position[0] = x + shakeOffset[0];
+    camera->position[1] = y + shakeOffset[1];
+    camera->position[2] = z + shakeOffset[2];
     
     // Target estable - no sigue saltos
     float desiredTargetY = 2.0f; // Altura fija del suelo donde está parado el jugador
     camera->targetY += (desiredTargetY - camera->targetY) * (camera->smoothSpeed * 0.5f) * deltaTime;
     
-    // Target follows player smoothly
-    camera->target[0] = playerPos[0];
-    camera->target[1] = camera->targetY;
-    camera->target[2] = playerPos[2];
+    // Target follows player smoothly with shake and rotation
+    camera->target[0] = playerPos[0] + shakeOffset[0] * 0.3f + shakeRotation[1] * 5.0f;
+    camera->target[1] = camera->targetY + shakeOffset[1] * 0.2f + shakeRotation[0] * 3.0f;
+    camera->target[2] = playerPos[2] + shakeOffset[2] * 0.3f + shakeRotation[2] * 4.0f;
     
-    // Create view matrix (like Java lookAt)
+    // Create view matrix with screen shake applied (like Java lookAt)
     glm_lookat(camera->position, camera->target, camera->up, camera->viewMatrix);
 }
 

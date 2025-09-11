@@ -5,7 +5,7 @@
 
 // Systems includes
 #include "../../systems/ParticleSystem.h"
-#include "../../systems/PowerUps.h"
+#include "../../systems/ScreenShake.h"
 
 // Global system pointers for triggering effects
 extern struct ParticleSystem particleSystem;

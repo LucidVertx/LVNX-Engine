@@ -3,6 +3,7 @@
 #include <cmath>
 #include <cstdio>
 #include "../../../input/InputManager.h"
+#include "../../systems/ScreenShake.h"
 
 void initCamera(struct Camera* camera, float angleDeg) {
     // Initialize like Java constructor: new Cam(45f)
@@ -58,9 +59,9 @@ void updateCamera(struct Camera* camera, float* playerPos, float deltaTime) {
     camera->position[1] = y;
     camera->position[2] = z;
     
-    // Target también sigue al jugador en Y más directamente  
-    float desiredTargetY = playerPos[1]; // Seguimiento directo sin offset
-    camera->targetY += (desiredTargetY - camera->targetY) * camera->smoothSpeed * deltaTime; // Más rápido
+    // Target estable - no sigue saltos
+    float desiredTargetY = 2.0f; // Altura fija del suelo donde está parado el jugador
+    camera->targetY += (desiredTargetY - camera->targetY) * (camera->smoothSpeed * 0.5f) * deltaTime;
     
     // Target follows player smoothly
     camera->target[0] = playerPos[0];
