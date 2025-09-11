@@ -1,6 +1,6 @@
 #include "Cube.h"
-#include "../../core/TextureLoader.h"
-#include "../../core/visuals/SHA.h"
+#include "../../visuals/TextureLoader.h"
+#include "../../visuals/SHA.h"
 #include <cstdio>
 #include <cmath>
 
