@@ -15,15 +15,19 @@ author = "agent"
 
 [[workflows.workflow.tasks]]
 task = "workflow.run"
-args = "LVNX Engine"
+args = "LVNX Engine VNC"
 
 [[workflows.workflow]]
-name = "LVNX Engine"
+name = "LVNX Engine VNC"
 author = "agent"
+
+[[workflows.workflow.tasks]]
+task = "shell.exec"
+args = "make compile && LIBGL_ALWAYS_SOFTWARE=1 MESA_LOADER_DRIVER_OVERRIDE=llvmpipe GALLIUM_DRIVER=llvmpipe ./bin/main"
 
 [workflows.workflow.metadata]
 outputType = "vnc"
 
-[[workflows.workflow.tasks]]
-task = "shell.exec"
-args = "make compile && xvfb-run -a -s \"-screen 0 1280x720x24\" env LIBGL_ALWAYS_SOFTWARE=1 MESA_LOADER_DRIVER_OVERRIDE=llvmpipe GALLIUM_DRIVER=llvmpipe ./bin/main"
+[[ports]]
+localPort = 6000
+externalPort = 6000
