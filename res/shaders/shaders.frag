@@ -111,13 +111,20 @@ void main()
     color += calcOrbLight(FragPos);
     color += calcPlayerHalo(FragPos);
 
-    // Niebla para ambos orbes
+    // Niebla atmosférica arreglada - distancia global del jugador
+    float playerDist = length(FragPos - playerPos);
+    float globalFogFactor = clamp(playerDist / 25.0, 0.0, 0.8); // Niebla suave hasta 25 unidades
+    
+    // Niebla de orbes (áreas iluminadas)
     float distOrb1 = length(FragPos - orb1Pos);
-    float fogFactor1 = clamp((orb1Radius - distOrb1) / orb1Radius, 0.0, 0.4);
+    float fogFactor1 = clamp((orb1Radius - distOrb1) / orb1Radius, 0.0, 1.0);
     float distOrb2 = length(FragPos - orb2Pos);
-    float fogFactor2 = clamp((orb2Radius - distOrb2) / orb2Radius, 0.0, 0.4);
-    float fogFactor = max(fogFactor1, fogFactor2);
-    color = mix(fogColor, color, fogFactor);
+    float fogFactor2 = clamp((orb2Radius - distOrb2) / orb2Radius, 0.0, 1.0);
+    float orbClearFactor = max(fogFactor1, fogFactor2);
+    
+    // Combinar nieblas: menos niebla cerca de orbes, más lejos del jugador
+    float finalFogFactor = globalFogFactor * (1.0 - orbClearFactor * 0.7);
+    color = mix(color, fogColor, finalFogFactor);
 
     color = retroTone(color);
 

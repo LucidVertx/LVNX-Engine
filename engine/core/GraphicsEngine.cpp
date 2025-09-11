@@ -178,6 +178,10 @@ void init() {
     }
 
     glfwMakeContextCurrent(window.self);
+    
+    // Enable VSync (1=on, 0=off)
+    glfwSwapInterval(1);
+    printf("[GE] VSync enabled for smooth 60 FPS\n");
 
     // Load GL functions with GLAD
     if (!gladLoadGLLoader((GLADloadproc)glfwGetProcAddress)) {
@@ -227,8 +231,8 @@ void loop() {
         float deltaTime = currentFrame - lastFrame;
         lastFrame = currentFrame;
         
-        // Clamp deltaTime to prevent large jumps
-        if (deltaTime > 0.033f) deltaTime = 0.033f; // Max ~30 FPS
+        // Clamp deltaTime to prevent large jumps (optimized for 144 FPS)
+        if (deltaTime > 0.0069f) deltaTime = 0.0069f; // Max ~144 FPS for smoother gameplay
         
         // Update FPS counter
         frameCount++;
