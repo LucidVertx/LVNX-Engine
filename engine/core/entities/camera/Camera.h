@@ -8,30 +8,42 @@
 extern "C" {
 #endif
 
+// Project Zomboid style camera (like Java Cam class)
 struct Camera {
     vec3 position;
     vec3 target;
     vec3 up;
     mat4 viewMatrix;
     mat4 projectionMatrix;
-    float fov;
+    
+    // Configurable settings (like Java)
+    float camHeight;     // Height above player (12f in Java)
+    float camDistance;   // Distance from player (14f in Java)
+    float angleDeg;      // Angle in X/Z (45f for isometric)
+    
+    // Projection settings
+    float fov;           // 60 degrees like Java
     float aspectRatio;
     float nearPlane;
     float farPlane;
-    
-    // Isometric settings
-    bool isometricMode;
-    float isometricSize;
-    float rotationX;  // 45 degrees for pizza tower style
 };
 
-// Camera functions
-void initCamera(struct Camera* camera, float aspectRatio);
-void updateCameraView(struct Camera* camera);
-void setCameraIsometric(struct Camera* camera, bool isometric);
-void updateCameraTarget(struct Camera* camera, vec3 playerPos);
-mat4* getCameraViewMatrix(struct Camera* camera);
-mat4* getCameraProjectionMatrix(struct Camera* camera);
+// Camera functions (matching Java Cam class)
+void initCamera(struct Camera* camera, float angleDeg);
+void updateCamera(struct Camera* camera, vec3 playerPos);
+mat4* getViewMatrix(struct Camera* camera);
+mat4* getProjectionMatrix(struct Camera* camera, float aspect);
+
+// Getters/Setters (like Java)
+float getCamHeight(struct Camera* camera);
+void setCamHeight(struct Camera* camera, float camHeight);
+float getCamDistance(struct Camera* camera);
+void setCamDistance(struct Camera* camera, float camDistance);
+float getAngleDeg(struct Camera* camera);
+void setAngleDeg(struct Camera* camera, float angleDeg);
+vec3* getCameraPosition(struct Camera* camera);
+vec3* getCameraTarget(struct Camera* camera);
+void setCameraTarget(struct Camera* camera, vec3 newTarget);
 
 #ifdef __cplusplus
 }

@@ -46,9 +46,8 @@ static void framebufferSizeCallback(GLFWwindow* window_ptr, int width, int heigh
     currentWindowWidth = width;
     currentWindowHeight = height;
     
-    // Update camera aspect ratio
-    camera.aspectRatio = (float)width / (float)height;
-    updateCameraView(&camera);
+    // Update camera with new aspect ratio - no need to call update here
+    // The camera will be updated in the main loop with player position
     
     printf("[Viewport] Updated to %dx%d (aspect: %.2f)\n", width, height, camera.aspectRatio);
 }
@@ -183,8 +182,8 @@ void init() {
     printSystemInfo();
     printf("GE Initialized...\n");
     
-    // Initialize camera and game objects
-    initCamera(&camera, 1280.0f / 720.0f);
+    // Initialize camera and game objects (Project Zomboid style with 45° angle)
+    initCamera(&camera, 45.0f);
     initGround(&ground);
     initCube(&cube);
     
@@ -233,14 +232,14 @@ void loop() {
         
         // Update game objects
         updateCube(&cube, deltaTime);
-        updateCameraTarget(&camera, *getCubePosition(&cube));
+        updateCamera(&camera, *getCubePosition(&cube));
         
         // Clear screen
         glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 
-        // Get camera matrices
-        mat4* view = getCameraViewMatrix(&camera);
-        mat4* projection = getCameraProjectionMatrix(&camera);
+        // Get camera matrices (Project Zomboid style)
+        mat4* view = getViewMatrix(&camera);
+        mat4* projection = getProjectionMatrix(&camera, (float)currentWindowWidth / (float)currentWindowHeight);
         
         // Set global shader uniforms
         useShaderProgram(shaderProgram);

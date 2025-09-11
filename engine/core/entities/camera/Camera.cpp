@@ -2,65 +2,93 @@
 #include <cmath>
 #include <cstdio>
 
-void initCamera(struct Camera* camera, float aspectRatio) {
-    // Initialize camera position for isometric view
-    glm_vec3_copy((vec3){0.0f, 10.0f, 10.0f}, camera->position);
+void initCamera(struct Camera* camera, float angleDeg) {
+    // Initialize like Java constructor: new Cam(45f)
+    glm_vec3_copy((vec3){0.0f, 12.0f, 0.0f}, camera->position);
     glm_vec3_copy((vec3){0.0f, 0.0f, 0.0f}, camera->target);
     glm_vec3_copy((vec3){0.0f, 1.0f, 0.0f}, camera->up);
     
-    camera->fov = 45.0f;
-    camera->aspectRatio = aspectRatio;
-    camera->nearPlane = 0.1f;
-    camera->farPlane = 100.0f;
+    // Configurable settings (exactly like Java)
+    camera->camHeight = 12.0f;     // Height above player
+    camera->camDistance = 14.0f;   // Distance from player  
+    camera->angleDeg = angleDeg;   // Angle in X/Z (isometric)
     
-    // Pizza Tower style - isometric with 45-degree X rotation
-    camera->isometricMode = true;
-    camera->isometricSize = 10.0f;
-    camera->rotationX = 45.0f; // 45 degrees
+    // Projection settings (like Java getProjectionMatrix)
+    camera->fov = 60.0f;          // 60 degrees FOV like Java
+    camera->aspectRatio = 1280.0f / 720.0f;  // Will be updated
+    camera->nearPlane = 0.01f;    // Same as Java
+    camera->farPlane = 100.0f;    // Same as Java
     
-    updateCameraView(camera);
-    printf("[Camera] Initialized with isometric view (45° X rotation)\n");
+    printf("[Camera] Initialized Project Zomboid style camera with angle %.1f°\\n", angleDeg);
 }
 
-void updateCameraView(struct Camera* camera) {
-    if (camera->isometricMode) {
-        // Create isometric projection matrix
-        float size = camera->isometricSize;
-        glm_ortho(-size * camera->aspectRatio, size * camera->aspectRatio, 
-                  -size, size, camera->nearPlane, camera->farPlane, 
-                  camera->projectionMatrix);
-        
-        // Set camera position for 45-degree X rotation isometric view
-        float radX = glm_rad(camera->rotationX);
-        camera->position[0] = camera->target[0];
-        camera->position[1] = camera->target[1] + sin(radX) * 15.0f;
-        camera->position[2] = camera->target[2] + cos(radX) * 15.0f;
-    } else {
-        // Perspective projection
-        glm_perspective(glm_rad(camera->fov), camera->aspectRatio, 
-                       camera->nearPlane, camera->farPlane, 
-                       camera->projectionMatrix);
-    }
+void updateCamera(struct Camera* camera, vec3 playerPos) {
+    // Update camera in isometric mode (exactly like Java update method)
+    float rad = glm_rad(camera->angleDeg);
     
-    // Create view matrix
+    float x = playerPos[0] + camera->camDistance * cosf(rad);
+    float z = playerPos[2] + camera->camDistance * sinf(rad);
+    float y = camera->camHeight;
+    
+    camera->position[0] = x;
+    camera->position[1] = y;
+    camera->position[2] = z;
+    
+    // Target is player position with slight Y offset (like Java: playerPos.x, 2f, playerPos.z)
+    camera->target[0] = playerPos[0];
+    camera->target[1] = 2.0f;
+    camera->target[2] = playerPos[2];
+    
+    // Create view matrix (like Java lookAt)
     glm_lookat(camera->position, camera->target, camera->up, camera->viewMatrix);
 }
 
-void setCameraIsometric(struct Camera* camera, bool isometric) {
-    camera->isometricMode = isometric;
-    updateCameraView(camera);
-}
-
-void updateCameraTarget(struct Camera* camera, vec3 playerPos) {
-    // Smoothly follow player position
-    glm_vec3_copy(playerPos, camera->target);
-    updateCameraView(camera);
-}
-
-mat4* getCameraViewMatrix(struct Camera* camera) {
+mat4* getViewMatrix(struct Camera* camera) {
     return &camera->viewMatrix;
 }
 
-mat4* getCameraProjectionMatrix(struct Camera* camera) {
+mat4* getProjectionMatrix(struct Camera* camera, float aspect) {
+    // Update aspect ratio and create perspective projection (like Java)
+    camera->aspectRatio = aspect;
+    glm_perspective(glm_rad(camera->fov), camera->aspectRatio, 
+                   camera->nearPlane, camera->farPlane, 
+                   camera->projectionMatrix);
     return &camera->projectionMatrix;
+}
+
+// Getters/Setters (exactly like Java class)
+float getCamHeight(struct Camera* camera) {
+    return camera->camHeight;
+}
+
+void setCamHeight(struct Camera* camera, float camHeight) {
+    camera->camHeight = camHeight;
+}
+
+float getCamDistance(struct Camera* camera) {
+    return camera->camDistance;
+}
+
+void setCamDistance(struct Camera* camera, float camDistance) {
+    camera->camDistance = camDistance;
+}
+
+float getAngleDeg(struct Camera* camera) {
+    return camera->angleDeg;
+}
+
+void setAngleDeg(struct Camera* camera, float angleDeg) {
+    camera->angleDeg = angleDeg;
+}
+
+vec3* getCameraPosition(struct Camera* camera) {
+    return &camera->position;
+}
+
+vec3* getCameraTarget(struct Camera* camera) {
+    return &camera->target;
+}
+
+void setCameraTarget(struct Camera* camera, vec3 newTarget) {
+    glm_vec3_copy(newTarget, camera->target);
 }
