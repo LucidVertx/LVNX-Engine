@@ -72,7 +72,7 @@ void init() {
         glfwWindowHint(GLFW_OPENGL_PROFILE, GLFW_OPENGL_ANY_PROFILE);
         glfwWindowHint(GLFW_CONTEXT_VERSION_MAJOR, major);
         glfwWindowHint(GLFW_CONTEXT_VERSION_MINOR, minor);
-        glfwWindowHint(GLFW_VISIBLE, GLFW_FALSE); // headless safe
+        glfwWindowHint(GLFW_VISIBLE, GLFW_TRUE); // visible for VNC
         glfwWindowHint(GLFW_DOUBLEBUFFER, GLFW_TRUE);
         window.self = glfwCreateWindow(currentWindowWidth, currentWindowHeight, "LVNX Engine", NULL, NULL);
         if (window.self) {
