@@ -98,6 +98,90 @@ void setShaderInt(unsigned int program, const char* name, int value) {
     glUniform1i(glGetUniformLocation(program, name), value);
 }
 
+void setShaderMat4Array(unsigned int program, const char* name, mat4* matrices, int count) {
+    glUseProgram(program);
+    glUniformMatrix4fv(glGetUniformLocation(program, name), count, GL_FALSE, &matrices[0][0][0]);
+}
+
+// Advanced lighting system uniforms
+void setShaderLightingOrbs(unsigned int program, vec3 orb1Pos, vec3 orb1Color, float orb1Radius,
+                          vec3 orb2Pos, vec3 orb2Color, float orb2Radius) {
+    glUseProgram(program);
+    glUniform3fv(glGetUniformLocation(program, "orb1Pos"), 1, orb1Pos);
+    glUniform3fv(glGetUniformLocation(program, "orb1Color"), 1, orb1Color);
+    glUniform1f(glGetUniformLocation(program, "orb1Radius"), orb1Radius);
+    
+    glUniform3fv(glGetUniformLocation(program, "orb2Pos"), 1, orb2Pos);
+    glUniform3fv(glGetUniformLocation(program, "orb2Color"), 1, orb2Color);
+    glUniform1f(glGetUniformLocation(program, "orb2Radius"), orb2Radius);
+}
+
+void setShaderPlayerHalo(unsigned int program, vec3 playerPos, float playerGlowRadius) {
+    glUseProgram(program);
+    glUniform3fv(glGetUniformLocation(program, "playerPos"), 1, playerPos);
+    glUniform1f(glGetUniformLocation(program, "playerGlowRadius"), playerGlowRadius);
+}
+
+void setShaderFogColor(unsigned int program, vec3 fogColor) {
+    glUseProgram(program);
+    glUniform3fv(glGetUniformLocation(program, "fogColor"), 1, fogColor);
+}
+
+// CRT and retro effects uniforms
+void setShaderCRTEffects(unsigned int program, float screenResX, float screenResY, 
+                        float scanlineStrength, float vignetteStrength) {
+    glUseProgram(program);
+    glUniform1f(glGetUniformLocation(program, "screenResolutionX"), screenResX);
+    glUniform1f(glGetUniformLocation(program, "screenResolutionY"), screenResY);
+    glUniform1f(glGetUniformLocation(program, "scanlineStrength"), scanlineStrength);
+    glUniform1f(glGetUniformLocation(program, "vignetteStrength"), vignetteStrength);
+}
+
+void setShaderRetroEffects(unsigned int program, float time, float flickerStrength, 
+                          float noiseStrength) {
+    glUseProgram(program);
+    glUniform1f(glGetUniformLocation(program, "time"), time);
+    glUniform1f(glGetUniformLocation(program, "flickerStrength"), flickerStrength);
+    glUniform1f(glGetUniformLocation(program, "noiseStrength"), noiseStrength);
+}
+
+// Skeletal animation support (for future use)
+void setShaderBoneMatrices(unsigned int program, mat4* bones, int boneCount) {
+    glUseProgram(program);
+    glUniformMatrix4fv(glGetUniformLocation(program, "bones"), boneCount, GL_FALSE, &bones[0][0][0]);
+}
+
+// Advanced shader setup for LVNX Engine
+void initAdvancedShaderEffects(unsigned int program, vec3 playerPos, float time) {
+    glUseProgram(program);
+    
+    // Set default lighting orbs (can be customized per scene)
+    vec3 orb1Pos = {0.5f, 1.0f, 0.0f};
+    vec3 orb1Color = {1.0f, 0.95f, 0.8f};
+    float orb1Radius = 90.0f;
+    
+    vec3 orb2Pos = {250.0f, 2.0f, 0.0f};
+    vec3 orb2Color = {0.8f, 0.9f, 1.0f};
+    float orb2Radius = 75.0f;
+    
+    setShaderLightingOrbs(program, orb1Pos, orb1Color, orb1Radius, orb2Pos, orb2Color, orb2Radius);
+    
+    // Set default fog color (dark atmospheric)
+    vec3 fogColor = {0.1f, 0.1f, 0.15f};
+    setShaderFogColor(program, fogColor);
+    
+    // Set player halo
+    setShaderPlayerHalo(program, playerPos, 10.0f);
+    
+    // Set CRT effects (moderate settings)
+    setShaderCRTEffects(program, 1920.0f, 1080.0f, 0.3f, 0.4f);
+    
+    // Set retro effects (moderate settings for atmospheric feel)
+    setShaderRetroEffects(program, time, 0.2f, 0.1f);
+    
+    printf("[Shader] Advanced shader effects initialized with atmospheric CRT/retro settings\n");
+}
+
 void deleteShaderProgram(unsigned int program) {
     glDeleteProgram(program);
 }
