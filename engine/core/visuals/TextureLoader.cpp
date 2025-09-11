@@ -6,9 +6,9 @@
 unsigned int loadTexture(const char* path) {
     unsigned int textureID;
     glGenTextures(1, &textureID);
-    
+
     int width, height, nrComponents;
-    unsigned char *data = stbi_load(path, &width, &height, &nrComponents, 0);
+    unsigned char* data = stbi_load(path, &width, &height, &nrComponents, 0);
     if (data) {
         GLenum format = GL_RGB; // Default format
         if (nrComponents == 1)
@@ -26,8 +26,7 @@ unsigned int loadTexture(const char* path) {
         glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_REPEAT);
         glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR_MIPMAP_LINEAR);
         glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
-        
-        printf("[TextureLoader] Loaded texture: %s (%dx%d, %d channels)\n", path, width, height, nrComponents);
+
         stbi_image_free(data);
     } else {
         printf("[TextureLoader] Failed to load texture: %s\n", path);

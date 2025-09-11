@@ -2,14 +2,15 @@
 #define TEXTURELOADER_H
 
 #include "glad/glad.h"
-#include <string>
 
 #ifdef __cplusplus
 extern "C" {
 #endif
 
-// Texture loading function
+// Carga una textura desde disco y devuelve su ID
 unsigned int loadTexture(const char* path);
+
+// Elimina la textura de OpenGL
 void deleteTexture(unsigned int textureID);
 
 #ifdef __cplusplus

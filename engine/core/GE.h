@@ -4,25 +4,28 @@
 
 #include "glad/glad.h"
 #include <GLFW/glfw3.h>
+#include "cglm/cglm.h"
+#include "entities/cube/Cube.h"
+#include "statics/Ground.h"
+#include "entities/camera/Camera.h"
+#include "visuals/SHA.h"
 
-#ifdef __cplusplus
-extern "C" {
-#endif
-
+// ----------------------
+// Window wrapper
+// ----------------------
 struct Window {
     GLFWwindow* self;
 };
 
+// Extern para acceso global (definido en GraphicsEngine.cpp)
 extern struct Window window;
 
-// Inicialización y loop
-void run();
+// ----------------------
+// Funciones del motor
+// ----------------------
+
 void init();
 void loop();
 void terminateWindow();
 
-#ifdef __cplusplus
-}
-#endif
-
-#endif
+#endif // GE_H

@@ -1,28 +1,21 @@
 #ifndef GROUND_H
 #define GROUND_H
 
-#include "cglm/cglm.h"
-#include "glad/glad.h"
-
-#ifdef __cplusplus
-extern "C" {
-#endif
+#include "../GE.h"
+struct Cube;
 
 struct Ground {
-    unsigned int VAO, VBO, EBO;
-    unsigned int textureID;
-    mat4 modelMatrix;
     vec3 position;
     vec3 scale;
+    mat4 modelMatrix;
+    unsigned int VAO, VBO, EBO;
+    unsigned int textureID;
+
+    Cube* playerCube;
 };
 
-// Ground functions
-void initGround(struct Ground* ground);
-void renderGround(struct Ground* ground, unsigned int shaderProgram, mat4 view, mat4 projection);
-void cleanupGround(struct Ground* ground);
-
-#ifdef __cplusplus
-}
-#endif
+void initGround(Ground* ground);
+void renderGround(Ground* ground, unsigned int shaderProgram, mat4 view, mat4 projection);
+void cleanupGround(Ground* ground);
 
 #endif

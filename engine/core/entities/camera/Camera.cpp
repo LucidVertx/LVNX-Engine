@@ -2,24 +2,22 @@
 #include <cmath>
 #include <cstdio>
 
-void initCamera(struct Camera* camera, float angleDeg) {
+void Camera(struct Camera* camera, float angleDeg) {
     // Initialize like Java constructor: new Cam(45f)
     glm_vec3_copy((vec3){0.0f, 12.0f, 0.0f}, camera->position);
     glm_vec3_copy((vec3){0.0f, 0.0f, 0.0f}, camera->target);
     glm_vec3_copy((vec3){0.0f, 1.0f, 0.0f}, camera->up);
     
     // Configurable settings (exactly like Java)
-    camera->camHeight = 12.0f;     // Height above player
-    camera->camDistance = 14.0f;   // Distance from player  
+    camera->camHeight = 10.0f;     // Height above player
+    camera->camDistance = 12.0f;   // Distance from player  
     camera->angleDeg = angleDeg;   // Angle in X/Z (isometric)
     
-    // Projection settings (like Java getProjectionMatrix)
-    camera->fov = 60.0f;          // 60 degrees FOV like Java
-    camera->aspectRatio = 1280.0f / 720.0f;  // Will be updated
-    camera->nearPlane = 0.01f;    // Same as Java
-    camera->farPlane = 100.0f;    // Same as Java
+    camera->fov = 60.0f;
+    camera->aspectRatio = 1280.0f / 720.0f;
+    camera->nearPlane = 0.01f;
+    camera->farPlane = 100.0f;
     
-    printf("[Camera] Initialized Project Zomboid style camera with angle %.1f°\\n", angleDeg);
 }
 
 void updateCamera(struct Camera* camera, vec3 playerPos) {

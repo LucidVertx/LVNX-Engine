@@ -52,44 +52,10 @@ static void framebufferSizeCallback(GLFWwindow* window_ptr, int width, int heigh
     // Calculate and update aspect ratio immediately
     float newAspectRatio = (float)width / (float)height;
     camera.aspectRatio = newAspectRatio;
-    
-    printf("[Viewport] Updated to %dx%d (aspect: %.2f) - fullscreen ready\n", width, height, newAspectRatio);
 }
 
-static void _keysCallback(GLFWwindow* win, int key, int, int action, int)
-{
-    if (key == GLFW_KEY_ESCAPE && action == GLFW_PRESS) glfwSetWindowShouldClose(win, true);
-    
-    // Toggle fullscreen with F11
-    if (key == GLFW_KEY_F11 && action == GLFW_PRESS) {
-        static bool isFullscreen = false;
-        if (!isFullscreen) {
-            // Go fullscreen - get native monitor resolution
-            GLFWmonitor* monitor = glfwGetPrimaryMonitor();
-            const GLFWvidmode* mode = glfwGetVideoMode(monitor);
-            glfwSetWindowMonitor(win, monitor, 0, 0, mode->width, mode->height, mode->refreshRate);
-            
-            // Manually ensure viewport covers fullscreen properly
-            glViewport(0, 0, mode->width, mode->height);
-            currentWindowWidth = mode->width;
-            currentWindowHeight = mode->height;
-            
-            printf("[Window] Fullscreen: %dx%d@%dHz - viewport set\n", mode->width, mode->height, mode->refreshRate);
-            isFullscreen = true;
-        } else {
-            // Go windowed
-            glfwSetWindowMonitor(win, nullptr, 100, 100, 1280, 720, GLFW_DONT_CARE);
-            
-            // Ensure windowed viewport is correct
-            glViewport(0, 0, 1280, 720);
-            currentWindowWidth = 1280;
-            currentWindowHeight = 720;
-            
-            printf("[Window] Windowed mode: 1280x720 - viewport set\n");
-            isFullscreen = false;
-        }
-    }
-}
+static void _keysCallback(GLFWwindow* win, int key, int, int action, int){ 
+    if (key == GLFW_KEY_ESCAPE && action == GLFW_PRESS) glfwSetWindowShouldClose(win, true); }
 
 void init() {
     if (!glfwInit()) {
@@ -135,7 +101,6 @@ void init() {
     
     // Enable VSync (1=on, 0=off)
     glfwSwapInterval(1);
-    printf("[GE] VSync enabled for smooth 60 FPS\n");
 
     // Load GL functions with GLAD
     if (!gladLoadGLLoader((GLADloadproc)glfwGetProcAddress)) {
@@ -149,26 +114,10 @@ void init() {
     // Set up callbacks
     glfwSetKeyCallback(window.self, _keysCallback);
     glfwSetFramebufferSizeCallback(window.self, framebufferSizeCallback);
-    
-    // Set initial viewport
     glViewport(0, 0, currentWindowWidth, currentWindowHeight);
     
-    // System info
-    const GLubyte* renderer = glGetString(GL_RENDERER);
-    const GLubyte* version = glGetString(GL_VERSION);
-    printf("Debugging SYS:\n");
-    printf("Game                : LVNX Engine\n");
-    printf("OpenGL Version      : %s\n", version ? (char*)version : "Unknown");
-    printf("Renderer            : %s\n", renderer ? (char*)renderer : "Unknown");
-    printf("Game Version        : 0.1.18 internDEV\n");
-    printf("----------------------------------\n");
-    
-    printf("GE Initialized...\n");
-    
-    // Initialize camera and game objects (Project Zomboid style with 45° angle)
-    initCamera(&camera, 45.0f);
-    initGround(&ground);
-    initCube(&cube);
+    Camera(&camera, 45.0f);
+    Ground(&ground);
     
     // Load shaders
     shaderProgram = createShaderProgram("res/shaders/shaders.vertx", "res/shaders/shaders.frag");
@@ -177,45 +126,35 @@ void init() {
         terminateWindow();
         exit(1);
     }
-    
-    printf("[Controls] WASD to move, SPACE to jump, ESC to exit\n");
 }
 
 void loop() {
     glClearColor(0.1f, 0.1f, 0.15f, 1.0f);
     
-    float lastFrame = glfwGetTime(); // Initialize to current time
+    float lastFrame = glfwGetTime();
     lastFPSUpdate = lastFrame;
     
     while (!glfwWindowShouldClose(window.self)) {
-        // Calculate delta time
         float currentFrame = glfwGetTime();
         float deltaTime = currentFrame - lastFrame;
         lastFrame = currentFrame;
-        
-        // Clamp deltaTime to prevent large jumps (optimized for 144 FPS)
-        if (deltaTime > 0.0069f) deltaTime = 0.0069f; // Max ~144 FPS for smoother gameplay
+
+        if (deltaTime > 0.0069f) deltaTime = 0.0069f;
         
         // Update FPS counter
         frameCount++;
-        if (currentFrame - lastFPSUpdate >= 1.0f) { // Update every second
+        if (currentFrame - lastFPSUpdate >= 1.0f) {
             currentFPS = (int)(frameCount / (currentFrame - lastFPSUpdate));
             frameCount = 0;
             lastFPSUpdate = currentFrame;
             
-            // Update window title with FPS
             char title[256];
             snprintf(title, sizeof(title), "LVNX Engine - FPS %d", currentFPS);
             glfwSetWindowTitle(window.self, title);
         }
-        
-        // Handle input
-        handleCubeInput(&cube, window.self);
-        
-        // Update game objects
-        updateCube(&cube, deltaTime);
-        updateCamera(&camera, *getCubePosition(&cube));
-        
+
+        updateCamera(&camera, *cube.getPosition());
+
         // Clear screen
         glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 
@@ -226,10 +165,8 @@ void loop() {
         
         // Set global shader uniforms
         useShaderProgram(shaderProgram);
-        
-        // Set lighting and effects uniforms
         setShaderVec3(shaderProgram, "fogColor", (vec3){0.1f, 0.1f, 0.15f});
-        setShaderVec3(shaderProgram, "playerPos", *getCubePosition(&cube));
+        setShaderVec3(shaderProgram, "playerPos", *cube.getPosition());
         setShaderFloat(shaderProgram, "playerGlowRadius", 15.0f);
         setShaderFloat(shaderProgram, "time", currentFrame);
         setShaderFloat(shaderProgram, "screenResolutionX", (float)currentWindowWidth);
@@ -239,11 +176,9 @@ void loop() {
         setShaderFloat(shaderProgram, "flickerStrength", 0.1f);
         setShaderFloat(shaderProgram, "noiseStrength", 0.05f);
         
-        // Render ground
+        // Render
         renderGround(&ground, shaderProgram, *view, *projection);
-        
-        // Render player cube
-        renderCube(&cube, shaderProgram, *view, *projection);
+        cube.render();
         
         glfwSwapBuffers(window.self);
         glfwPollEvents();
@@ -251,7 +186,6 @@ void loop() {
 
     // Cleanup
     cleanupGround(&ground);
-    cleanupCube(&cube);
     deleteShaderProgram(shaderProgram);
     terminateWindow();
 }

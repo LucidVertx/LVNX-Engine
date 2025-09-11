@@ -1,21 +1,21 @@
 #include "Ground.h"
 #include "../visuals/TextureLoader.h"
 #include "../visuals/SHA.h"
+#include "../entities/cube/Cube.h"
 #include <cstdio>
 
-void initGround(struct Ground* ground) {
+void Ground(struct Ground* ground) {
     // Ground vertices (large plane)
     float vertices[] = {
-        // positions          // normals           // texture coords
-        -50.0f, 0.0f, -50.0f,  0.0f, 1.0f, 0.0f,   0.0f,  0.0f,
-         50.0f, 0.0f, -50.0f,  0.0f, 1.0f, 0.0f,  10.0f,  0.0f,
-         50.0f, 0.0f,  50.0f,  0.0f, 1.0f, 0.0f,  10.0f, 10.0f,
-        -50.0f, 0.0f,  50.0f,  0.0f, 1.0f, 0.0f,   0.0f, 10.0f
+        // positions             // normals           // texture coords
+        -500.0f, 0.0f, -500.0f,  0.0f, 1.0f, 0.0f,   0.0f,  0.0f,
+         500.0f, 0.0f, -500.0f,  0.0f, 1.0f, 0.0f,  50.0f,  0.0f,
+         500.0f, 0.0f,  500.0f,  0.0f, 1.0f, 0.0f,  50.0f, 50.0f,
+        -500.0f, 0.0f,  500.0f,  0.0f, 1.0f, 0.0f,   0.0f, 50.0f
     };
 
     unsigned int indices[] = {
-        0, 1, 2,
-        2, 3, 0
+        0, 1, 2, 2, 3, 0
     };
 
     // Generate buffers
@@ -50,8 +50,6 @@ void initGround(struct Ground* ground) {
     glm_vec3_copy((vec3){0.0f, 0.0f, 0.0f}, ground->position);
     glm_vec3_copy((vec3){1.0f, 1.0f, 1.0f}, ground->scale);
     glm_mat4_identity(ground->modelMatrix);
-
-    printf("[Ground] Initialized with fl0.png texture\n");
 }
 
 void renderGround(struct Ground* ground, unsigned int shaderProgram, mat4 view, mat4 projection) {
@@ -83,5 +81,4 @@ void cleanupGround(struct Ground* ground) {
     glDeleteBuffers(1, &ground->VBO);
     glDeleteBuffers(1, &ground->EBO);
     deleteTexture(ground->textureID);
-    printf("[Ground] Cleanup completed\n");
 }
