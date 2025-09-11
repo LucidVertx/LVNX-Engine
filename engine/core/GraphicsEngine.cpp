@@ -39,17 +39,21 @@ static int currentFPS = 0;
 static void framebufferSizeCallback(GLFWwindow* window_ptr, int width, int height) {
     (void)window_ptr;  // Unused parameter
     
-    // Update viewport
+    // Prevent division by zero
+    if (width == 0 || height == 0) return;
+    
+    // Update viewport to cover entire screen - crucial for fullscreen
     glViewport(0, 0, width, height);
     
     // Update window dimensions
     currentWindowWidth = width;
     currentWindowHeight = height;
     
-    // Update camera with new aspect ratio - no need to call update here
-    // The camera will be updated in the main loop with player position
+    // Calculate and update aspect ratio immediately
+    float newAspectRatio = (float)width / (float)height;
+    camera.aspectRatio = newAspectRatio;
     
-    printf("[Viewport] Updated to %dx%d (aspect: %.2f)\n", width, height, camera.aspectRatio);
+    printf("[Viewport] Updated to %dx%d (aspect: %.2f) - fullscreen ready\n", width, height, newAspectRatio);
 }
 
 static void _keysCallback(GLFWwindow* win, int key, int, int action, int)
@@ -64,16 +68,28 @@ static void _keysCallback(GLFWwindow* win, int key, int, int action, int)
     if (key == GLFW_KEY_F11 && action == GLFW_PRESS) {
         static bool isFullscreen = false;
         if (!isFullscreen) {
-            // Go fullscreen
+            // Go fullscreen - get native monitor resolution
             GLFWmonitor* monitor = glfwGetPrimaryMonitor();
             const GLFWvidmode* mode = glfwGetVideoMode(monitor);
             glfwSetWindowMonitor(win, monitor, 0, 0, mode->width, mode->height, mode->refreshRate);
-            printf("[Window] Switched to fullscreen: %dx%d@%dHz\n", mode->width, mode->height, mode->refreshRate);
+            
+            // Manually ensure viewport covers fullscreen properly
+            glViewport(0, 0, mode->width, mode->height);
+            currentWindowWidth = mode->width;
+            currentWindowHeight = mode->height;
+            
+            printf("[Window] Fullscreen: %dx%d@%dHz - viewport set\n", mode->width, mode->height, mode->refreshRate);
             isFullscreen = true;
         } else {
             // Go windowed
             glfwSetWindowMonitor(win, nullptr, 100, 100, 1280, 720, GLFW_DONT_CARE);
-            printf("[Window] Switched to windowed mode: 1280x720\n");
+            
+            // Ensure windowed viewport is correct
+            glViewport(0, 0, 1280, 720);
+            currentWindowWidth = 1280;
+            currentWindowHeight = 720;
+            
+            printf("[Window] Windowed mode: 1280x720 - viewport set\n");
             isFullscreen = false;
         }
     }
@@ -237,9 +253,10 @@ void loop() {
         // Clear screen
         glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 
-        // Get camera matrices (Project Zomboid style)
+        // Get camera matrices (Project Zomboid style) - ensure correct aspect ratio for fullscreen
         mat4* view = getViewMatrix(&camera);
-        mat4* projection = getProjectionMatrix(&camera, (float)currentWindowWidth / (float)currentWindowHeight);
+        float currentAspectRatio = (float)currentWindowWidth / (float)currentWindowHeight;
+        mat4* projection = getProjectionMatrix(&camera, currentAspectRatio);
         
         // Set global shader uniforms
         useShaderProgram(shaderProgram);
