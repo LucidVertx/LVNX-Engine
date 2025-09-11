@@ -34,5 +34,5 @@ externalPort = 6000
 
 [deployment]
 deploymentTarget = "vm"
-run = ["bash", "-c", "LIBGL_ALWAYS_SOFTWARE=1 MESA_LOADER_DRIVER_OVERRIDE=llvmpipe GALLIUM_DRIVER=llvmpipe ./bin/main"]
-build = ["make", "compile"]
+run = ["bash", "-c", "mkdir -p /tmp/runtime-runner && export XDG_RUNTIME_DIR=/tmp/runtime-runner && xvfb-run -a env LIBGL_ALWAYS_SOFTWARE=1 ./release/LVNX_Engine_Linux"]
+build = ["make", "build-release"]
