@@ -61,17 +61,19 @@ bool isKeyPressed(InputKey key) {
     }
 }
 
-void getMovementVector(vec2 out) {
+void getMovementVector(float out[2]) {
     out[0] = 0.0f;
     out[1] = 0.0f;
 
+    // Movimiento en 8 direcciones con prioridad
     if (g_inputState.moveForward)  out[1] += 1.0f;  // W = adelante (+Z)
     if (g_inputState.moveBackward) out[1] -= 1.0f;  // S = atrás (-Z)
     if (g_inputState.moveLeft)     out[0] -= 1.0f;  // A = izquierda (-X)
     if (g_inputState.moveRight)    out[0] += 1.0f;  // D = derecha (+X)
 
+    // Normalizar para movimiento diagonal consistente
     float length = sqrt(out[0] * out[0] + out[1] * out[1]);
-    if (length > 0.0f) {
+    if (length > 0.001f) {  // Evitar división por cero
         out[0] /= length;
         out[1] /= length;
     }
