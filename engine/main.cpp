@@ -18,7 +18,7 @@ void clearScreen() {
     }
     printf("Debugging SYS:\n\n");
     printf("Game                : LVNX Engine\n");
-    printf("Game Version        : 0.5.28 internDEV\n");
+    printf("Game Version        : 0.5.49 DEV\n");
     printf("----------------------------------\n");
     printf("GE Initialized...\n");
     printf("IM Initialized...\n");

@@ -1,11 +1,10 @@
 #include "Cube.h"
-
 #include <glad/glad.h>
 #include <GLFW/glfw3.h>
+#include <cmath>
 
 // vértices de un cubo (posiciones + coords UV)
 static float vertices[] = {
-    // posiciones        // UV
     -0.5f, -2.0f, -0.5f, 0.0f, 0.0f,
      0.5f, -2.0f, -0.5f, 1.0f, 0.0f,
      0.5f,  2.0f, -0.5f, 1.0f, 1.0f,
@@ -18,23 +17,15 @@ static float vertices[] = {
 };
 
 static unsigned int indices[] = {
-    0, 1, 2, 2, 3, 0, // cara trasera
-    4, 5, 6, 6, 7, 4, // cara delantera
-    0, 4, 7, 7, 3, 0, // izquierda
-    1, 5, 6, 6, 2, 1, // derecha
-    3, 2, 6, 6, 7, 3, // arriba
-    0, 1, 5, 5, 4, 0  // abajo
+    0, 1, 2, 2, 3, 0,
+    4, 5, 6, 6, 7, 4,
+    0, 4, 7, 7, 3, 0,
+    1, 5, 6, 6, 2, 1,
+    3, 2, 6, 6, 7, 3,
+    0, 1, 5, 5, 4, 0
 };
 
-Cube::Cube() : position{0.0f, 0.0f, 0.0f}, VAO(0), VBO(0), EBO(0) {
-    // OpenGL initialization moved to initCube()
-}
-
-Cube::~Cube() {
-    // OpenGL cleanup moved to cleanupCube()
-}
-
-void Cube::initCube() {
+Cube::Cube() : position{0.0f, 0.0f, 0.0f} {
     glGenVertexArrays(1, &VAO);
     glGenBuffers(1, &VBO);
     glGenBuffers(1, &EBO);
@@ -54,23 +45,47 @@ void Cube::initCube() {
     glBindVertexArray(0);
 }
 
-void Cube::cleanupCube() {
-    if (VAO != 0) {
-        glDeleteVertexArrays(1, &VAO);
-        VAO = 0;
-    }
-    if (VBO != 0) {
-        glDeleteBuffers(1, &VBO);
-        VBO = 0;
-    }
-    if (EBO != 0) {
-        glDeleteBuffers(1, &EBO);
-        EBO = 0;
-    }
+Cube::~Cube() {
+    glDeleteVertexArrays(1, &VAO);
+    glDeleteBuffers(1, &VBO);
+    glDeleteBuffers(1, &EBO);
 }
 
 void Cube::render() {
     glBindVertexArray(VAO);
     glDrawElements(GL_TRIANGLES, 36, GL_UNSIGNED_INT, 0);
     glBindVertexArray(0);
+}
+
+void Cube::update(float deltaTime) {
+    // velocidad de movimiento
+    float speed = 5.0f;
+
+    // vector de movimiento 2D
+    vec2 moveVec;
+    getMovementVector(moveVec);
+
+    // mover en X y Z (horizontal)
+    position[0] += moveVec[0] * speed * deltaTime; // X
+    position[2] += moveVec[1] * speed * deltaTime; // Z
+
+    // salto simple
+    static bool isJumping = false;
+    static float verticalSpeed = 0.0f;
+
+    if (shouldJump() && !isJumping) {
+        verticalSpeed = 5.0f; // impulso de salto
+        isJumping = true;
+    }
+
+    // aplicar gravedad
+    verticalSpeed -= 9.8f * deltaTime;
+    position[1] += verticalSpeed * deltaTime;
+
+    // suelo
+    if (position[1] < 0.0f) {
+        position[1] = 0.0f;
+        verticalSpeed = 0.0f;
+        isJumping = false;
+    }
 }
